@@ -44,6 +44,22 @@
     "esmoB": {
       "label": "ESMO BTC 2024.12.17 / 2025.01",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11846563/"
+    },
+    "ascoG": {
+      "label": "ASCO WBC growth factors 2026.02.25",
+      "url": "https://ascopubs.org/doi/full/10.1200/JCO-25-02938"
+    },
+    "gcsfChange": {
+      "label": "심평원 제2024-280호 (2025.1.1 시행)",
+      "url": "https://www.hira.or.kr/bbsDummy.do?brdBltNo=45639&brdScnBltNo=4&pgmid=HIRAA030023010000"
+    },
+    "gcsfRecent": {
+      "label": "심평원 제2026-190호 (2026.9.1 시행, G-CSF 확대 변경)",
+      "url": "https://www.hira.or.kr/bbsDummy.do?brdBltNo=45660&brdScnBltNo=4&pgmid=HIRAA030023010000"
+    },
+    "durLabel": {
+      "label": "FDA IMFINZI 2026.11 허가 참고 (국내 허가 별도)",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/761069s059lbl.pdf"
     }
   },
   "rows": [
@@ -681,5 +697,590 @@
       "date": "2025.07.01 / 제2025-152호",
       "minLine": 1
     }
-  ]
+  ],
+  "protocols": {
+    "p-neo": {
+      "label": "eviQ 4384 · neoadjuvant mFOLFIRINOX",
+      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/4384-pancreas-neoadjuvant-folfirinox-modified",
+      "cycle": "14일 · 8주기 참고",
+      "note": "선행+보조 공고 합산 최대 12주기. eviQ LV 50 mg 고정 변형; 병원 400 mg/m² 등과 구분. 5-FU bolus 없음.",
+      "drugs": [
+        {
+          "name": "Oxaliplatin",
+          "amount": 85,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Irinotecan",
+          "amount": 150,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Leucovorin",
+          "amount": 50,
+          "unit": "mg",
+          "day": "D1",
+          "route": "IV bolus",
+          "reduce": false
+        },
+        {
+          "name": "5-FU continuous",
+          "amount": 2400,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "CIV 46시간 총량",
+          "reduce": true
+        }
+      ]
+    },
+    "p-affx": {
+      "label": "eviQ 3521 · adjuvant mFOLFIRINOX",
+      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/3521-pancreas-adjuvant-folfirinox-modified-fluo",
+      "cycle": "14일 · 합산 최대 12주기",
+      "note": "eviQ LV 50 mg 고정 변형. 5-FU bolus 없음; 선행 포함 투여이력 확인.",
+      "drugs": [
+        {
+          "name": "Oxaliplatin",
+          "amount": 85,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Irinotecan",
+          "amount": 150,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Leucovorin",
+          "amount": 50,
+          "unit": "mg",
+          "day": "D1",
+          "route": "IV bolus",
+          "reduce": false
+        },
+        {
+          "name": "5-FU continuous",
+          "amount": 2400,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "CIV 46시간 총량",
+          "reduce": true
+        }
+      ]
+    },
+    "p-ffx": {
+      "label": "eviQ 1512 · metastatic FOLFIRINOX",
+      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/1512-pancreas-metastatic-folfirinox-modified-fl",
+      "cycle": "14일 · 반응/독성에 따라",
+      "note": "전이성 eviQ 변형 (irinotecan 180, LV 50 mg 고정, bolus 포함); 선행/보조와 혼용 금지.",
+      "drugs": [
+        {
+          "name": "Oxaliplatin",
+          "amount": 85,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Irinotecan",
+          "amount": 180,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Leucovorin",
+          "amount": 50,
+          "unit": "mg",
+          "day": "D1",
+          "route": "IV bolus",
+          "reduce": false
+        },
+        {
+          "name": "5-FU bolus",
+          "amount": 400,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV bolus",
+          "reduce": true
+        },
+        {
+          "name": "5-FU continuous",
+          "amount": 2400,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "CIV 46시간 총량",
+          "reduce": true
+        }
+      ]
+    },
+    "p-ag": {
+      "label": "eviQ 1218 · adjuvant gemcitabine",
+      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/1218-pancreas-adjuvant-gemcitabine",
+      "cycle": "28일 · 6주기",
+      "note": "",
+      "drugs": [
+        {
+          "name": "Gemcitabine",
+          "amount": 1000,
+          "unit": "mg/m²",
+          "day": "D1, 8, 15",
+          "route": "IV infusion",
+          "reduce": true
+        }
+      ]
+    },
+    "p-agc": {
+      "label": "ESPAC-4 / eviQ 1945",
+      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/1945-pancreas-adjuvant-capecitabine-and-gemcitabin",
+      "cycle": "28일 · 6주기",
+      "note": "경구 capecitabine은 1회량, 하루 2회. 조제·정제 단위 별도 확인.",
+      "drugs": [
+        {
+          "name": "Gemcitabine",
+          "amount": 1000,
+          "unit": "mg/m²",
+          "day": "D1, 8, 15",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Capecitabine",
+          "amount": 830,
+          "unit": "mg/m²",
+          "day": "D1–21",
+          "route": "PO BID · 1회량",
+          "reduce": true
+        }
+      ]
+    },
+    "p-gn": {
+      "label": "MPACT / eviQ 1375",
+      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/1375-pancreas-metastatic-gemcitabine-and-nab-pacli",
+      "cycle": "28일 · 반응/독성에 따라",
+      "note": "일반 paclitaxel 대체 금지.",
+      "drugs": [
+        {
+          "name": "nab-Paclitaxel",
+          "amount": 125,
+          "unit": "mg/m²",
+          "day": "D1, 8, 15",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Gemcitabine",
+          "amount": 1000,
+          "unit": "mg/m²",
+          "day": "D1, 8, 15",
+          "route": "IV infusion",
+          "reduce": true
+        }
+      ]
+    },
+    "p-gem": {
+      "label": "eviQ 333 · advanced gemcitabine",
+      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/333-pancreas-advanced-gemcitabine",
+      "cycle": "28일 · 반응/독성에 따라",
+      "note": "eviQ 4주 스케줄.",
+      "drugs": [
+        {
+          "name": "Gemcitabine",
+          "amount": 1000,
+          "unit": "mg/m²",
+          "day": "D1, 8, 15",
+          "route": "IV infusion",
+          "reduce": true
+        }
+      ]
+    },
+    "p-nap": {
+      "label": "FDA ONIVYDE 2024 · NAPOLI-1",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/207793s018lbl.pdf",
+      "cycle": "14일 · 반응/독성에 따라",
+      "note": "nal-IRI free-base 기준. UGT1A1*28 동형접합 초회 50 mg/m²; 이후 증량은 별도. Bilirubin > ULN 용량 권고 없음. 일반 irinotecan 대체 금지. 국내 허가 별도 확인.",
+      "drugs": [
+        {
+          "name": "Nanoliposomal irinotecan",
+          "amount": 70,
+          "unit": "nal",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Leucovorin",
+          "amount": 400,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": false
+        },
+        {
+          "name": "5-FU continuous",
+          "amount": 2400,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "CIV 46시간 총량",
+          "reduce": true
+        }
+      ]
+    },
+    "p-nal": {
+      "label": "FDA ONIVYDE 2024 · NAPOLI-3",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/207793s018lbl.pdf",
+      "cycle": "14일 · 반응/독성에 따라",
+      "note": "nal-IRI free-base 기준; bilirubin > ULN 용량 권고 없음. 국내 허가·급여 미확인.",
+      "drugs": [
+        {
+          "name": "Nanoliposomal irinotecan",
+          "amount": 50,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Oxaliplatin",
+          "amount": 60,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Leucovorin",
+          "amount": 400,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": false
+        },
+        {
+          "name": "5-FU continuous",
+          "amount": 2400,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "CIV 46시간 총량",
+          "reduce": true
+        }
+      ]
+    },
+    "p-rt": {
+      "label": "eviQ 1757 · capecitabine CRT",
+      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/1757-pancreas-advanced-capecitabine-chemoradiation",
+      "cycle": "7일 · RT 5–6주 참고",
+      "note": "방사선 치료일만 BID. 기관의 825/830 mg/m² 프로토콜 차이 확인.",
+      "drugs": [
+        {
+          "name": "Capecitabine",
+          "amount": 830,
+          "unit": "mg/m²",
+          "day": "RT D1–5",
+          "route": "PO BID · 1회량",
+          "reduce": true
+        }
+      ]
+    },
+    "b-cap": {
+      "label": "BILCAP / eviQ 3385",
+      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/3385-biliary-and-gallbladder-adjuvant-capecitabine",
+      "cycle": "21일 · 8주기",
+      "note": "PO BID 1회량; 신기능·정제 단위 확인.",
+      "drugs": [
+        {
+          "name": "Capecitabine",
+          "amount": 1250,
+          "unit": "mg/m²",
+          "day": "D1–14",
+          "route": "PO BID · 1회량",
+          "reduce": true
+        }
+      ]
+    },
+    "b-dur": {
+      "label": "TOPAZ-1 / eviQ 4301",
+      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/4301-biliary-and-gallbladder-advanced-cisplatin-g",
+      "cycle": "21일 · 초기 최대 8주기",
+      "note": "GP 8주기 후 durvalumab 단독 q28d. 국내 ICI 급여 기간 별도. 수술 가능성 재평가.",
+      "drugs": [
+        {
+          "name": "Durvalumab",
+          "amount": 1500,
+          "unit": "durva",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": false
+        },
+        {
+          "name": "Gemcitabine",
+          "amount": 1000,
+          "unit": "mg/m²",
+          "day": "D1, 8",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Cisplatin",
+          "amount": 25,
+          "unit": "mg/m²",
+          "day": "D1, 8",
+          "route": "IV infusion",
+          "reduce": true
+        }
+      ]
+    },
+    "btc-gp": {
+      "label": "eviQ 1200 · BTC GP",
+      "url": "https://www.eviq.org.au/getmedia/b2255f66-c8a1-4361-a602-983b171f8ce7/ID-1200-Biliary-and-Gall-Bladder-Cisplatin-and-Gemcitabine-protocol-and-PI.pdf.aspx",
+      "cycle": "21일 · eviQ 최대 8주기 참고",
+      "note": "GP와 GP+Durva 급여 한도를 혼동하지 않음.",
+      "drugs": [
+        {
+          "name": "Gemcitabine",
+          "amount": 1000,
+          "unit": "mg/m²",
+          "day": "D1, 8",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Cisplatin",
+          "amount": 25,
+          "unit": "mg/m²",
+          "day": "D1, 8",
+          "route": "IV infusion",
+          "reduce": true
+        }
+      ]
+    },
+    "aov-gp": {
+      "label": "eviQ 1200 · ampullary 포함 BTC GP",
+      "url": "https://www.eviq.org.au/getmedia/b2255f66-c8a1-4361-a602-983b171f8ce7/ID-1200-Biliary-and-Gall-Bladder-Cisplatin-and-Gemcitabine-protocol-and-PI.pdf.aspx",
+      "cycle": "21일 · eviQ 최대 8주기 참고",
+      "note": "조직형·기관 기준 확인.",
+      "drugs": [
+        {
+          "name": "Gemcitabine",
+          "amount": 1000,
+          "unit": "mg/m²",
+          "day": "D1, 8",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Cisplatin",
+          "amount": 25,
+          "unit": "mg/m²",
+          "day": "D1, 8",
+          "route": "IV infusion",
+          "reduce": true
+        }
+      ]
+    },
+    "net-lan": {
+      "label": "FDA SOMATULINE DEPOT 2024 · GEP-NET",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/022074s032lbl.pdf",
+      "cycle": "28일",
+      "note": "Deep SC; 국내 제품·적응증 확인.",
+      "drugs": [
+        {
+          "name": "Lanreotide",
+          "amount": 120,
+          "unit": "mg",
+          "day": "D1",
+          "route": "Deep SC",
+          "reduce": false
+        }
+      ]
+    },
+    "net-sun": {
+      "label": "FDA SUTENT · pNET",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/021938s037lbl.pdf",
+      "cycle": "매일 연속",
+      "note": "pNET 용량; GIST/RCC 4/2 스케줄과 구분. 단계별 독성 조절 별도.",
+      "drugs": [
+        {
+          "name": "Sunitinib",
+          "amount": 37.5,
+          "unit": "mg",
+          "day": "매일",
+          "route": "PO QD",
+          "reduce": false
+        }
+      ]
+    },
+    "net-eve": {
+      "label": "FDA AFINITOR 2026 · NET",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/022334s055lbl.pdf",
+      "cycle": "매일 연속",
+      "note": "간기능·상호작용·감염·폐렴 위험 및 단계별 감량 확인.",
+      "drugs": [
+        {
+          "name": "Everolimus",
+          "amount": 10,
+          "unit": "mg",
+          "day": "매일",
+          "route": "PO QD",
+          "reduce": false
+        }
+      ]
+    },
+    "b-fg": {
+      "label": "FDA PEMAZYRE · FIGHT-202",
+      "url": "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2020/213736Orig1s000lbl.pdf",
+      "cycle": "21일",
+      "note": "FGFR2 fusion/rearrangement, 인산·안과검사·장기기능 및 CYP3A 확인. 9/4.5 mg 감량은 기관 및 제품 기준으로 별도.",
+      "drugs": [
+        {
+          "name": "Pemigatinib",
+          "amount": 13.5,
+          "unit": "mg",
+          "day": "D1–14",
+          "route": "PO QD",
+          "reduce": false
+        }
+      ]
+    },
+    "net-ep": {
+      "label": "eviQ 1220 · advanced NEC platinum/etoposide",
+      "url": "https://www.eviq.org.au/getmedia/28199b2c-8ce6-4730-916c-1e6cca4191c2/ID-1220-Neuroendocrine-Advanced-Cisplatin-and-Etoposide-protocol-and-PI.pdf.aspx",
+      "cycle": "21일 · 최대 6주기 참고",
+      "note": "Cisplatin 80 mg/m² eviQ 변형, etoposide phosphate와 mg 직접 치환 금지. 조직형과 신기능 확인.",
+      "drugs": [
+        {
+          "name": "Cisplatin",
+          "amount": 80,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Etoposide",
+          "amount": 100,
+          "unit": "mg/m²",
+          "day": "D1–3",
+          "route": "IV infusion",
+          "reduce": true
+        }
+      ]
+    },
+    "b-folfox": {
+      "label": "eviQ 3875 · modified FOLFOX6 (FOLFIRI 아님)",
+      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/3875-biliary-and-gallbladder-advanced-folfox6-mod",
+      "cycle": "14일 · ABC-06 최대 12주기 참고",
+      "note": "eviQ LV 50 mg 고정 변형. FOLFIRI와 혼용 금지. 국내 통상 급여 미확인.",
+      "drugs": [
+        {
+          "name": "Oxaliplatin",
+          "amount": 85,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Leucovorin",
+          "amount": 50,
+          "unit": "mg",
+          "day": "D1",
+          "route": "IV bolus",
+          "reduce": false
+        },
+        {
+          "name": "5-FU bolus",
+          "amount": 400,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "IV bolus",
+          "reduce": true
+        },
+        {
+          "name": "5-FU continuous",
+          "amount": 2400,
+          "unit": "mg/m²",
+          "day": "D1",
+          "route": "CIV 46시간 총량",
+          "reduce": true
+        }
+      ]
+    },
+    "b-pem": {
+      "label": "KEYNOTE-966 · GP+Pembrolizumab 초기 요법",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37075781/",
+      "cycle": "21일 · cisplatin 최대 8주기",
+      "note": "Pembrolizumab 최대 35주기 임상시험; gemcitabine 이후 지속은 개별. 8주기 이상은 자동 산출하지 않음. 국내 급여 확인 필요.",
+      "drugs": [
+        {
+          "name": "Pembrolizumab",
+          "amount": 200,
+          "unit": "mg",
+          "day": "D1",
+          "route": "IV infusion",
+          "reduce": false
+        },
+        {
+          "name": "Gemcitabine",
+          "amount": 1000,
+          "unit": "mg/m²",
+          "day": "D1, 8",
+          "route": "IV infusion",
+          "reduce": true
+        },
+        {
+          "name": "Cisplatin",
+          "amount": 25,
+          "unit": "mg/m²",
+          "day": "D1, 8",
+          "route": "IV infusion",
+          "reduce": true
+        }
+      ]
+    }
+  },
+  "protocolReview": "2026-12-29",
+  "refund": {
+    "note": "사용자 제공 표, 제약사 공식 프로그램 및 환급액 단위·적용 조건 미검증. 보험 급여와 별개. 2027-01-01 변경 예정도 미검증.",
+    "effective": "2027-01-01",
+    "products": [
+      [
+        "롤론티스",
+        6,
+        10,
+        80000
+      ],
+      [
+        "뉴라펙",
+        6,
+        10,
+        110000
+      ],
+      [
+        "뉴라스타",
+        4,
+        4,
+        80000
+      ],
+      [
+        "듀라스틴",
+        8,
+        10,
+        120000
+      ]
+    ]
+  }
 }
