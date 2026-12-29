@@ -138,11 +138,12 @@ function planModel(p){
  return {out,notes};
 }
 function historyInputs(){
- const count=Math.min(5,Number(value('oncPlanLine'))||0), host=E('oncPlanPrior').closest('label');let box=E('oncFullHistory');
+ const host=E('oncPlanPrior').closest('label'), line=E('oncPlanLine');let box=E('oncFullHistory');
  if(!box){box=make('div');box.id='oncFullHistory';host.after(box);}
- const key=value('oncCancer')+'|'+count;
- if(box.dataset.key!==key){const old=Array.from(box.querySelectorAll('select')).map(x=>x.value);const same=box.dataset.key?.split('|')[0]===value('oncCancer');box.dataset.key=key;box.replaceChildren();for(let i=1;i<=count;i++){const l=make('label',i+'차 실제 투여 요법','field'),sel=make('select');sel.append(new Option('선택 필요',''));for(const r of dataset.rows.filter(x=>x.cancer===value('oncCancer')&&x.mode==='pal'))sel.append(new Option(r.name,r.id));if(same)sel.value=old[i-1]||'';sel.addEventListener('change',planner);l.append(sel);box.append(l);}}
- host.hidden=true;box.style.gridColumn='1 / -1';box.style.display='grid';box.style.gap='10px';for(const label of box.children){label.style.display='grid';label.style.gridTemplateColumns='minmax(100px, 1fr) minmax(0, 2fr)';label.style.alignItems='center';label.style.gap='8px';}return Array.from(box.querySelectorAll('select')).map(x=>x.value);
+ const key=value('oncCancer');
+ if(box.dataset.key!==key){box.dataset.key=key;box.replaceChildren();for(let i=1;i<=5;i++){const l=make('label','Palliative '+i+'차','field'),sel=make('select');sel.append(new Option('미시행',''));for(const r of dataset.rows.filter(x=>x.cancer===key&&x.mode==='pal'))sel.append(new Option(r.name,r.id));sel.addEventListener('change',planner);l.append(sel);box.append(l);}}
+ host.hidden=true;line.closest('label').hidden=true;box.style.gridColumn='1 / -1';box.style.display='grid';box.style.gap='8px';for(const label of box.children){label.style.display='grid';label.style.gridTemplateColumns='minmax(100px,1fr) minmax(0,2fr)';label.style.alignItems='center';}
+ const h=Array.from(box.querySelectorAll('select')).map(x=>x.value);const n=h.reduce((n,x,i)=>x?i+1:n,0);line.value=String(n);return h.slice(0,n);
 }
 function planner(){
  if(!dataset)return;refillPrior();
@@ -151,7 +152,7 @@ function planner(){
  local.value=E('oncPs').value;
  const ps=value('oncPs')===''?null:Number(value('oncPs'));
  const p={cancer:value('oncCancer'),ps,red:E('oncRed').checked,adj:value('oncPlanAdj'),interval:value('oncPlanInterval'),line:Number(value('oncPlanLine')),prior:value('oncPlanPrior'),response:value('oncPlanResponse'),resect:value('oncPlanResect'),bio:value('oncPlanBio'),nal:value('oncPlanNal')};
- const history=historyInputs();p.prior=history.at(-1)||'';if(history.some(x=>['p-nap','p-nal'].includes(x)))p.nal='yes';
+ const history=historyInputs();p.line=history.length;p.prior=history.at(-1)||'';if(history.some(x=>['p-nap','p-nal'].includes(x)))p.nal='yes';
  const {out,notes}=planModel(p),box=E('oncPlanResult');box.replaceChildren();
  if(history.some(x=>!x)){out.length=0;notes.push('모든 이전 차수의 요법을 입력하십시오.');}
  else if(p.line>0&&['pd','tox'].includes(p.response)&&!p.red&&p.ps!==null&&p.ps<=2&&p.resect!=='resect'){
