@@ -18,12 +18,13 @@ textarea{width:100%;min-height:168px;padding:12px;border:1px solid #d1dfe6;borde
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #e1eaee}th{color:#526575;font-size:13px}a{color:#126b65;text-underline-offset:3px}ul{padding-left:20px;margin:6px 0}li{margin:5px 0}
 details{margin-top:16px}summary{cursor:pointer;font-weight:700;color:#24495b}footer{font-size:13px;color:#526575;margin:20px 0} .hide{display:none}
 @media(max-width:760px){header{padding:18px 16px}.tag{display:none}main{padding:18px 12px}.layout{grid-template-columns:1fr}.panel{padding:18px}.intro{font-size:14px}h1{font-size:23px}}@media(max-width:350px){.formrow,.metrics{grid-template-columns:1fr}}
+.decision-grid{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:14px}.verdict{border-radius:12px;padding:14px 16px;border:1px solid #dce6ed;background:#f5f8fa}.verdict.ok{background:#e6f5ee;border-color:#a8d8bd;color:#155735}.verdict.no{background:#fff3df;border-color:#ebce94;color:#704904}.verdict.warn{background:#fceaea;border-color:#e8b4b4;color:#812a2a}.verdict .label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}.verdict .headline{font-size:21px;font-weight:800;display:block;line-height:1.35}.verdict p{font-size:14px;margin:5px 0 0}.verdict a{color:inherit;font-weight:700}.dose.conditional{border-color:#ebce94;background:#fff7e9}.dose.conditional strong{color:#704904}.dose.blocked{border-color:#e8b4b4;background:#fceaea}.dose.blocked strong{color:#812a2a}.dose.neutral{background:#f5f8fa;border-color:#dce6ed}.dose.neutral strong{color:#526575}.mini-note{margin:8px 0 14px;font-size:13px;color:#526575}.quick-link{display:none}@media(max-width:760px){.quick-link{display:inline-block;margin:0 0 13px;font-weight:700}.verdict .headline{font-size:20px}}
 </style>
 </head>
 <body>
 <header><div><h1>Lipid Clinic</h1><p>이상지질혈증 급여 · 치료 의사결정 지원</p></div><span class="tag">의료인 참고용</span></header>
 <main><p class="intro">성인 초치료 기준 · 입력값은 브라우저 메모리에서만 계산하며 저장하거나 전송하지 않습니다. 환자 식별정보는 입력하지 마십시오.</p>
-<div class="layout">
+<a class="quick-link" href="#results">급여 및 처방 판정 바로 보기</a><div class="layout">
 <div>
 <form id="form" class="panel" autocomplete="off" novalidate>
 <h2>환자 정보</h2>
@@ -42,28 +43,27 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:700;color:#24495b}foo
 <div id="dmFields" class="hide"><label class="check"><input type="checkbox" id="dmLong">당뇨병 유병기간 10년 이상</label><label class="check"><input type="checkbox" id="dmOrgan">표적장기손상</label><label class="check"><input type="checkbox" id="dmRisk">주요 심혈관 위험인자 동반 (임상 판단)</label></div>
 <label class="field">기타 급여 인정 동반질환<select id="extra"><option value="no">없음</option><option value="yes">DM / CAD / PAD / AAA / 증상성 경동맥질환 동반</option></select></label>
 <label class="field">임상 LDL 목표<select id="target"><option value="auto">위험군에 따른 기본 목표</option><option value="55">55 mg/dL 미만</option><option value="70">70 mg/dL 미만</option><option value="100">100 mg/dL 미만</option><option value="130">130 mg/dL 미만</option><option value="160">160 mg/dL 미만</option></select></label></div>
-<div class="section"><h3>처방 전 안전성</h3>
+<div class="section"><h3>생활습관 교정</h3><label class="check"><input id="lifestyle" type="checkbox">생활습관 교정 후에도 LDL-C 상승 지속</label><small>주로 일차예방 저·중등도 위험군에서 치료 시작 시점을 판단하는 데 사용합니다.</small></div><div class="section" id="safetySection"><h3>처방 전 안전성</h3>
 <label class="field">신기능 (CrCl, mL/min)<select id="renal"><option value="unknown">미확인</option><option value="normal">60 이상</option><option value="moderate">30–59</option><option value="severe">30 미만 (비투석)</option><option value="dialysis">유지 혈액/복막투석</option></select></label>
 <label class="field">간기능<select id="hepatic"><option value="unknown">미확인</option><option value="safe">활동성 간질환 없음 / 금기 소견 없음</option><option value="caution">간경변 또는 간기능 이상 (별도 평가 필요)</option><option value="contra">활동성 간질환 / 원인 불명 지속 상승 / AST·ALT 3배 초과</option></select></label>
 <label class="field">환자 상태<select id="frailty"><option value="standard">일반 성인</option><option value="frail">고령·쇠약 / 근병증 위험</option><option value="pregnancy">임신·수유 또는 임신 계획</option></select></label>
 <label class="field">기존 스타틴 복용<select id="prior"><option value="none">미복용 (신규 시작)</option><option value="current">복용 중</option><option value="intolerance">근병증 또는 스타틴 불내약 병력</option></select></label>
-<label class="check"><input id="interactions" type="checkbox">금기 및 약물 상호작용 검토 완료</label>
+<label class="check"><input id="interactions" type="checkbox">금기 및 약물 상호작용 검토 완료 (문제 없음 또는 조정 완료)</label>
 <small>예: cyclosporine, 강력한 CYP3A4 억제제, gemfibrozil 등.</small>
 </div>
-<div class="section actions"><button type="reset">전체 초기화</button></div>
+<div class="section actions"><button type="reset">전체 초기화</button><a class="quick-link" href="#results">계산 결과 보기</a></div>
 </form></div>
 <div>
 <section class="panel" id="results" aria-live="polite"><h2>급여 및 치료 결과</h2>
-<div class="metrics"><div class="metric"><span>급여 위험인자</span><strong id="count">—</strong></div><div class="metric"><span>초회 급여 LDL 기준</span><strong id="threshold">—</strong></div><div class="metric"><span>임상 목표 LDL</span><strong id="goal">—</strong></div><div class="metric"><span>필요 LDL 감소율</span><strong id="reduction">—</strong></div></div>
-<div class="score" id="coverage"><strong>검사 수치를 입력해 주세요</strong></div>
-<div class="score" id="clinical">급여 판단과 임상 치료 권고는 별개입니다.</div>
-<h3>초회 처방 후보</h3><div class="dose" id="dose">안전성 평가와 검사 수치 입력 후 표시됩니다.</div>
+<div class="decision-grid"><div class="verdict" id="coverage"><span class="label">건강보험 급여 (초회 LDL 수치 기준)</span><strong class="headline">검사 수치 입력 필요</strong></div><div class="verdict" id="clinical"><span class="label">임상 치료 권고</span><strong class="headline">판정 대기</strong></div><div class="verdict" id="action"><span class="label">지금 어떻게 할까요?</span><strong class="headline">판정 대기</strong></div></div><div class="metrics"><div class="metric"><span>급여 위험인자</span><strong id="count">—</strong></div><div class="metric"><span>초회 급여 LDL 기준</span><strong id="threshold">—</strong></div><div class="metric"><span>임상 목표 LDL</span><strong id="goal">—</strong></div><div class="metric"><span>필요 LDL 감소율</span><strong id="reduction">—</strong></div></div>
+<p id="goalNote" class="mini-note">임상 목표치는 보험 급여 시작 수치와 다릅니다.</p>
+<h3>초회 처방 후보 (의료진 검토용)</h3><div class="dose" id="dose">안전성 평가와 검사 수치 입력 후 표시됩니다.</div>
 <h3>증량 및 에제티미브</h3><p id="combo" class="muted">목표 미달 시 최대 내약 용량 및 병용을 고려합니다.</p>
 <div class="section"><h3>EMR 기록 초안</h3><textarea id="emr" readonly aria-label="EMR 기록 초안" placeholder="계산 후 생성됩니다."></textarea><div class="actions"><button id="copy" class="primary" type="button" disabled>기록 복사</button><span id="copyStatus" class="muted" role="status"></span></div></div></section>
 <section class="panel"><h2>약제 참고표</h2><table><thead><tr><th>강도</th><th>Rosuvastatin</th><th>Atorvastatin</th></tr></thead><tbody><tr><td>중강도 (30–49%)</td><td>5–10 mg</td><td>10–20 mg</td></tr><tr><td>고강도 (≥50%)</td><td>20 mg</td><td>40–80 mg</td></tr></tbody></table><p class="muted">일반적인 집단 평균 감소율 분류이며 개인 반응은 다릅니다. 국내 rosuvastatin 권장 초회량은 5 mg입니다. Atorvastatin 40 mg 초회는 45% 이상 감소 필요 시 허가 범위의 선택지입니다.</p><details><summary>투약 및 추적검사</summary><ul><li>기저 AST/ALT, 신기능, lipid profile 확인. 근육증상 또는 고위험군에서 CK 확인.</li><li>투여 또는 증량 약 4주 후 lipid profile 및 이상반응 평가, 필요 시 간기능 평가.</li><li>Rosuvastatin은 CrCl 30 미만 금기, 30–59에서는 20 mg에 특별 주의. Atorvastatin은 신기능 자체로 용량 조절 불필요.</li><li>활동성 간질환이나 금기 소견은 치료 전 평가. 임신·수유, 상호작용과 근병증 위험은 제품별 허가사항 확인.</li><li>Ezetimibe는 10 mg QD; 중등도 이상 간장애에서는 권장하지 않음. 단일제/복합제 급여 기준은 별도 확인.</li></ul></details></section>
 </div></div>
 <section class="panel" style="margin-top:18px"><h2>근거 및 적용 범위</h2>
-<ul><li><a href="https://www.hira.or.kr/ebooksc/2025/09/BZ202509122216350.pdf#page=84" target="_blank" rel="noopener">건강보험심사평가원 2025년 9월 약제 급여 세부인정기준</a> — 고지혈증치료제 일반원칙 (고시 2014-34호, 2014.03.01 시행). 2026년 이후 개정 및 개별 약제 급여 확인 필요.</li><li><a href="https://www.lipid.or.kr/reference/guideline.php?boardid=guideline&idx=1456&mode=view" target="_blank" rel="noopener">한국지질·동맥경화학회 2026 지침 (2026.09.10)</a> — <a href="https://www.mostonline.co.kr/news/articleView.html?idxno=100713" target="_blank" rel="noopener">개정 지침 리뷰</a>, <a href="https://www.mat.icola.org/uploaded/board/guideline/_50e8f3527d0798a82a29b8ef6c363cce2.pdf#page=9" target="_blank" rel="noopener">제5판 상세 목표표</a>. 제6판 전문의 모든 세부 변경을 독립 검증하지 못해 제5판 목표표와 공개 제6판 리뷰에 근거한 보수적 구현.</li><li><a href="https://www.health.kr/drug/A11AOOOOO9123?view=leaflet" target="_blank" rel="noopener">크레스토 국내 허가사항</a> · <a href="https://www.health.kr/drug/A11ABBBBB1503?view=inter" target="_blank" rel="noopener">리피토 국내 허가사항</a> · <a href="https://www.health.kr/drug/A11AOOOOO5289" target="_blank" rel="noopener">이지트롤 국내 허가사항</a> — 약학정보원 식약처 자료.</li><li><a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000000625" target="_blank" rel="noopener">2018 AHA/ACC 강도 분류 및 LDL 감소율</a> — 용량별 평균 강도 참고용이며 국내 최신 진료지침 대체 불가.</li></ul><p class="muted">자료 검토일 2026.12.23 · v1.0 초안. 임상적 위험강화인자, CKD, 성인 FH, 소아, 특수 환자 및 복합제 급여의 완전한 판정 도구가 아닙니다. 의료진 검토 후 사용하십시오.</p></section>
+<ul><li><a href="https://www.hira.or.kr/ebooksc/2025/09/BZ202509122216350.pdf#page=84" target="_blank" rel="noopener">건강보험심사평가원 2025년 9월 약제 급여 세부인정기준</a> — 고지혈증치료제 일반원칙 (고시 2014-34호, 2014.03.01 시행). 2026년 이후 개정 및 개별 약제 급여 확인 필요.</li><li><a href="https://www.lipid.or.kr/reference/guideline.php?boardid=guideline&idx=1456&mode=view" target="_blank" rel="noopener">한국지질·동맥경화학회 2026 지침 (2026.09.10)</a> — <a href="https://www.mostonline.co.kr/news/articleView.html?idxno=100713" target="_blank" rel="noopener">개정 지침 리뷰</a>, <a href="https://www.mat.icola.org/uploaded/board/guideline/_50e8f3527d0798a82a29b8ef6c363cce2.pdf#page=9" target="_blank" rel="noopener">제5판 상세 목표표</a>. 제6판 전문의 모든 세부 변경을 독립 검증하지 못해 제5판 목표표와 공개 제6판 리뷰에 근거한 보수적 구현.</li><li><a href="https://www.health.kr/drug/A11AOOOOO9123?view=leaflet" target="_blank" rel="noopener">크레스토 국내 허가사항</a> · <a href="https://www.health.kr/drug/A11ABBBBB1503?view=inter" target="_blank" rel="noopener">리피토 국내 허가사항</a> · <a href="https://www.health.kr/drug/A11AOOOOO5289" target="_blank" rel="noopener">이지트롤 국내 허가사항</a> — 약학정보원 식약처 자료.</li><li><a href="https://www.ahajournals.org/doi/10.1161/CIR.0000000000000625" target="_blank" rel="noopener">2018 AHA/ACC 강도 분류 및 LDL 감소율</a> — 용량별 평균 강도 참고용이며 국내 최신 진료지침 대체 불가.</li><li><a href="https://www.ksola.or.kr/other_pages/ldl_care.php" target="_blank" rel="noopener">한국지질·동맥경화학회 위험도별 치료 권고표</a> — 임상 치료 시작과 급여 판정 분리.</li><li><a href="https://www.jacc.org/doi/10.1016/j.jacc.2025.11.016" target="_blank" rel="noopener">2026 ACC/AHA 이상지질혈증 지침</a> — 치료 전 LDL-C 190 mg/dL 이상에서 최대 내약 스타틴 권고. LDL 목표는 추가 위험 및 FH에 따라 개별화.</li></ul><p class="muted">자료 검토일 2026.12.29 · v1.1. 임상적 위험강화인자, CKD, 성인 FH, 소아, 특수 환자 및 복합제 급여의 완전한 판정 도구가 아닙니다. 의료진 검토 후 사용하십시오.</p></section>
 <footer>개인정보 저장 및 외부 분석 스크립트 없음 · 처방을 자동 실행하지 않습니다.</footer></main>
 <script>
 'use strict';
@@ -72,61 +72,96 @@ const form=$('form');
 function assess(p){
  const valid=Number.isFinite(p.ldl)&&p.ldl>0&&p.ldl<=1000&&Number.isFinite(p.hdl)&&p.hdl>0&&p.hdl<=300;
  if(!valid)return {valid:false};
- const count=Math.max(0,p.risk+(p.hdl<40?1:0)-(p.hdl>=60?1:0));
- const d=p.disease, asc=['acs','cad','vascular','stroke','carotid'].includes(d);
+ const clinicalCount=p.risk+(p.hdl<40?1:0);
+ const count=Math.max(0,clinicalCount-(p.hdl>=60?1:0));
+ const d=p.disease, asc=['acs','cad','vascular','stroke'].includes(d),vascular=asc||d==='carotid';
  const threshold=d==='acs'?70:(['dm','cad','vascular'].includes(d)||p.extra==='yes')?100:count>=2?130:160;
  const coverage=p.ldl>=threshold;
- const dmHigh=p.dmLong||p.dmOrgan||p.dmRisk||count>0;
- const auto=d==='acs'||d==='cad'?55:asc?70:d==='dm'?(dmHigh?70:100):count>=2?130:160;
+ const coverageReason=d==='acs'?'현재 ACS':(['dm','cad','vascular'].includes(d)||p.extra==='yes')?'급여 인정 동반질환':count>=2?'급여 위험인자 2개 이상':'급여 위험인자 0–1개';
+ const dmHigh=p.dmLong||p.dmOrgan||p.dmRisk||clinicalCount>0;
+ const severeLDL=p.ldl>=190;
+ const koreanGoal=d==='acs'||d==='cad'?55:vascular?70:d==='dm'?(dmHigh?70:100):clinicalCount>=2?130:160;
+ const auto=severeLDL?Math.min(koreanGoal,100):koreanGoal;
  const goal=p.target==='auto'?auto:Number(p.target);
- const reduction=Math.max(asc?50:0,Math.max(0,(1-goal/p.ldl)*100));
- const severeLDL=p.ldl>=190, high=asc||severeLDL||reduction>=50;
- const needs=asc||severeLDL||p.ldl>=Math.min(goal,auto);
- const safety=[];
- if(p.extra==='yes'&&d==='none')safety.push('동반질환을 위 환자 분류에서 직접 선택 후 재평가');
- if(p.target!=='auto'&&goal>auto)safety.push('수동 목표가 위험군 기본 목표보다 높아 재검토 필요');
- if(p.renal==='unknown')safety.push('신기능 확인 필요');
- if(p.renal==='dialysis')safety.push('유지투석 중 신규 시작 여부는 별도 판단');
- if(p.hepatic!=='safe')safety.push(p.hepatic==='contra'?'간질환 금기 소견: 시작 보류':'간기능 및 간질환 상태 확인 필요');
- if(p.frailty==='pregnancy')safety.push('임신·수유 관련 금기 및 임신 계획 평가');
- if(!p.interactions)safety.push('약물 상호작용 및 금기 검토 필요');
- if(p.prior!=='none')safety.push('기존 치료 또는 불내약 이력 평가: 신규 용량 자동 추천 제외');
- let clinical=asc?'확립된 혈관질환: LDL 수치와 별개로 이차예방 치료 평가.':severeLDL?'LDL ≥190: 가족성 고콜레스테롤혈증 및 이차 원인 평가 후 적극적 치료 고려.':needs?(d==='none'?'생활습관 개선 후에도 목표 이상이면 약물치료 고려.':'임상 목표 이상: 약물치료 고려.'):'현재 LDL은 선택한 목표 미만입니다. 전체 위험도 및 위험강화인자에 따라 치료 여부를 판단하십시오.';
- if(p.extra==='yes'&&(d==='none'||d==='stroke'||d==='carotid'))clinical+=' 동반 급여질환의 상세 임상 목표를 별도로 확인하십시오.';
- if(p.target!=='auto'&&goal>auto)clinical+=' 수동 목표가 기본 위험군 목표보다 높습니다. 재검토하십시오.';
- if(d==='dm'&&(p.dmOrgan||count>=3))clinical+=' 고위험 DM은 LDL <55 목표를 선택적으로 고려할 수 있습니다.';
- if(d==='acs')clinical+=' ACS에서는 조기 고강도 치료 및 필요 시 초기 병용을 고려합니다.';
- if(d==='stroke'||d==='carotid')clinical+=' 뇌졸중/TIA 또는 무증상 경동맥질환 자체는 이 일반원칙의 100 기준에 자동 적용하지 않았습니다.';
- let dose='약물 시작 필요성 및 위험도 개별 판단', rationale='', combo='목표 미달 시 내약성·순응도·이차 원인을 평가 후 증량 또는 Ezetimibe 10 mg QD 병용 고려 (급여 별도 확인).';
- if(safety.length){dose='자동 용량 제안 보류';rationale=safety.join(' · ');}
- else if(needs){
-  const cautious=p.frailty==='frail', ros=p.renal!=='severe';
-  if(high&&!cautious){dose='Atorvastatin 40 mg QD';rationale='고강도 치료 후보. 국내 허가사항 및 개별 상태 확인.';if(ros)rationale+=' Rosuvastatin은 국내 권장 초회 5 mg으로 시작·조절하며 고강도 20 mg은 적정 후 고려.';}
-  else {dose=(ros?'Rosuvastatin 5 mg 또는 ':'')+'Atorvastatin '+(!cautious&&reduction>40?'20':'10')+' mg QD';rationale=cautious?'근병증 위험 또는 쇠약: 신중한 시작 및 빠른 재평가.':'중강도 초회 처방 후보; 생활요법 선행 여부 확인.';}
+ const reduction=Math.max(vascular||severeLDL?50:0,Math.max(0,(1-goal/p.ldl)*100));
+ const high=vascular||severeLDL||reduction>=50;
+ let clinicalStatus='life',clinicalTitle='생활습관 교정 우선',clinical='현재 입력으로는 신규 스타틴이 일률적으로 권고되지 않습니다. 위험강화인자 및 전체 임상 위험에 따라 재평가하십시오.';
+ if(d==='acs'||severeLDL){clinicalStatus='recommend';clinicalTitle='스타틴 치료 권고';clinical=d==='acs'?'ACS: LDL 수치와 별개로 조기 고강도 치료 권고.':'LDL-C ≥190: 이차성 원인 및 가족성 고콜레스테롤혈증 평가 후 최대 내약 스타틴 치료 권고.';}
+ else if(vascular){clinicalStatus=p.ldl>=koreanGoal?'recommend':'consider';clinicalTitle=clinicalStatus==='recommend'?'스타틴 치료 권고':'스타틴 치료 고려';clinical='혈관질환 위험군: LDL 목표 및 임상 위험에 따라 투약 판단. 확립된 ASCVD에서는 LDL이 낮더라도 이차예방 치료를 평가합니다.';}
+ else if(d==='dm'&&p.ldl>=70){clinicalStatus='recommend';clinicalTitle='스타틴 치료 권고';clinical='당뇨병 환자: 생활습관 교정과 함께 약물치료 권고. 유병기간과 표적장기손상에 따라 목표를 조절합니다.';}
+ else if(d==='dm'&&(dmHigh||p.ldl>=55)){clinicalStatus='consider';clinicalTitle='스타틴 치료 고려';clinical='당뇨병 환자: LDL이 낮더라도 전반적인 심혈관 위험에 따라 투약을 고려합니다.';}
+ else if(d==='none'&&p.ldl>=koreanGoal){clinicalStatus=p.lifestyle?'recommend':'consider';clinicalTitle=p.lifestyle?'스타틴 시작 권고':'생활습관 교정 후 스타틴 고려';clinical=p.lifestyle?'생활습관 교정에도 위험군 목표 이상이므로 스타틴 시작을 권고합니다.':'저·중등도 위험군: 생활습관 교정 후에도 LDL이 목표 이상이면 약물치료를 고려합니다.';}
+ else if(d==='none'&&(p.ldl>=Math.min(goal,auto)||(clinicalCount>=2&&p.ldl>=100))){clinicalStatus='consider';clinicalTitle='스타틴 치료 고려';clinical='기본 목표 미만이더라도 위험강화인자와 선택한 목표에 따라 약물치료를 고려할 수 있습니다.';}
+ if(p.extra==='yes'&&d==='none'){if(!severeLDL){clinicalStatus='review';clinicalTitle='동반질환 재선택 필요';}clinical+=' 급여 동반질환이 선택되어 있으나 환자 분류가 없습니다. 해당 질환을 직접 선택해 임상 권고를 확인하십시오.';}
+ if(p.extra==='yes'&&(d==='stroke'||d==='carotid'))clinical+=' 동반 급여질환의 상세 임상 목표도 별도 평가하십시오.';
+ if(d==='dm'&&(p.dmOrgan||clinicalCount>=3))clinical+=' 고위험 DM은 LDL <55 목표를 선택적으로 고려할 수 있습니다.';
+ if(d==='stroke'||d==='carotid')clinical+=' 뇌졸중/TIA 또는 무증상 경동맥질환 자체에는 급여 100 기준을 자동 적용하지 않았습니다.';
+ let goalNote='임상 위험인자 '+clinicalCount+'개(고 HDL 차감 없음) · 급여 위험인자 '+count+'개. 임상 LDL 목표와 급여 기준은 별개입니다.';
+ if(severeLDL)goalNote+=' LDL ≥190: 최대 내약 스타틴 권고. 자동 목표는 국내 위험군 목표와 ACC/AHA 2026 중증 고콜레스테롤혈증 참고 목표 중 낮은 값(최대 100)을 사용합니다. 추가 위험인자·FH가 있으면 <70 등을 별도 평가하십시오.';
+ if(p.target!=='auto'&&goal>auto)goalNote+=' 선택한 목표가 자동 목표보다 높습니다. 재검토하십시오.';
+ const needs=['recommend','consider'].includes(clinicalStatus);
+ const caution=[],block=[],review=[];
+ if(p.extra==='yes'&&d==='none')review.push('해당 동반질환을 직접 선택');
+ if(p.target!=='auto'&&goal>auto)review.push('임상 목표 재검토');
+ if(p.renal==='unknown')caution.push('신기능(CrCl) 확인');
+ if(p.renal==='dialysis')review.push('유지투석 중 신규 시작 적합성 평가');
+ if(p.hepatic==='unknown')caution.push('간기능(AST/ALT) 및 활동성 간질환 확인');
+ if(p.hepatic==='caution')review.push('간경변 또는 간기능 이상 별도 평가');
+ if(p.hepatic==='contra')block.push('활동성 간질환 또는 간기능 금기 소견 평가');
+ if(p.frailty==='pregnancy')block.push('임신·수유 또는 임신 계획 관련 금기 평가');
+ if(!p.interactions)caution.push('약물 상호작용 및 금기 검토');
+ if(p.prior==='current')review.push('기존 스타틴 종류·용량·치료 전 LDL 및 급여 이력 확인');
+ if(p.prior==='intolerance')review.push('스타틴 불내약·근병증 병력 평가');
+ if(severeLDL)clinical+=' TSH, 담즙정체 등 이차 원인 및 FH 평가를 병행하십시오.';
+ let dose='신규 스타틴 자동 제안 없음',rationale='',combo='현재 신규 약물의 일률적 시작 권고는 없습니다.',doseState='neutral';
+ let actionTitle='생활습관 교정 및 추적',actionText='필요 시 추가 위험인자를 평가하고 지질검사를 추적하십시오.',actionClass='no';
+ if(needs){
+  const cautious=p.frailty==='frail',ros=p.renal!=='severe'&&p.renal!=='unknown';
+  if(high&&!cautious){dose='Atorvastatin 40 mg QD';rationale='고강도 치료 후보. 개별 내약성과 국내 허가사항 확인.';if(ros)rationale+=' Rosuvastatin은 국내 권장 초회 5 mg에서 조절하며 고강도 20 mg은 적정 후 고려.';}
+  else{dose=(ros?'Rosuvastatin 5 mg 또는 ':'')+'Atorvastatin '+(!cautious&&reduction>40?'20':'10')+' mg QD';rationale=cautious?'고령·쇠약 또는 근병증 위험: 낮은 용량에서 시작·조절.':'중강도 스타틴 초회 후보.';}
   if(p.renal==='severe')rationale+=' CrCl <30: rosuvastatin 금기.';
   if(p.renal==='moderate')rationale+=' CrCl 30–59: rosuvastatin 20 mg 사용 시 특별 주의.';
-  if(high&&cautious)rationale+=' 필요한 고강도 치료에 도달할 수 있도록 내약 용량 및 병용을 검토.';
-  if(reduction>50||d==='acs')combo='고강도 또는 최대 내약 스타틴으로 목표 도달이 어려울 것으로 판단되면 Ezetimibe 10 mg QD 추가 고려. ACS에서는 초기 병용도 고려 가능. 개별 급여 확인.';
+  if(high&&cautious)rationale+=' 고강도 목표에 필요한 최대 내약 용량 또는 병용을 평가.';
+  combo='목표 미달 시 내약성·순응도·이차 원인을 확인 후 최대 내약 용량으로 조절하거나 Ezetimibe 10 mg QD 추가 고려. 복합제/병용 급여 별도 확인.';
+  if(d==='acs')combo+=' ACS에서는 초기 병용도 고려 가능.';
+  actionTitle=clinicalStatus==='recommend'?'처방 시작 검토':'위험도·생활습관 교정 후 처방 결정';
+  actionText=clinicalStatus==='recommend'?'아래 초회 후보를 검토하고 적합하면 처방하십시오.':'아래 용량은 투약을 결정한 경우의 후보입니다.';
+  actionClass=clinicalStatus==='recommend'?'ok':'no';doseState=clinicalStatus==='recommend'?'':'conditional';
+  if(caution.length){actionTitle='안전성 확인 후 처방'+(clinicalStatus==='consider'?' 여부 결정':' 검토');actionText=caution.join(' · ')+'. 아래 용량은 모두 확인 후 사용할 수 있는 조건부 후보이며, 투약 금지 판정은 아닙니다.';actionClass='no';doseState='conditional';rationale='조건부 후보 · '+rationale;combo='안전성 확인 후 '+combo;}
  }
- if(safety.length)combo='안전성 및 기존 약제 확인 후 병용 여부 판단. 간장애·상호작용 및 복합제 급여를 별도로 검토.';
- return {valid,count,threshold,coverage,goal,reduction,clinical,dose,rationale,combo,asc};
+ if(review.length||block.length){actionTitle=block.length?'안전성 문제로 처방 보류':'개별 평가 후 처방 결정';actionText=[...block,...review,...(needs?caution:[])].join(' · ')+'. 신규 자동 용량 제안은 하지 않습니다.';actionClass=block.length?'warn':'no';dose='신규 스타틴 자동 제안 보류';rationale=actionText;doseState=block.length?'blocked':'conditional';combo='개별 평가 후 병용 여부 판단.';}
+ if(p.prior==='current'&&!block.length){actionTitle='기존 약제 유지·조정 평가';actionText='신규 처방 계산 대상이 아닙니다. '+actionText;}
+ if(!coverage&&needs){actionText+=' 초회 급여 수치 미충족: 임상 필요성과 별개로 기존 급여 이력·개별 기준 및 환자 부담을 확인하십시오.';}
+ if(needs&&coverage)actionText+=' 초회 급여 LDL 수치 기준은 충족합니다.';
+ return {valid,count,threshold,coverage,coverageReason,goal,reduction,goalNote,clinicalStatus,clinicalTitle,clinical,dose,rationale,doseState,combo,asc,actionTitle,actionText,actionClass,needs,high};
 }
-function read(){return {ldl:$('ldl').valueAsNumber,hdl:$('hdl').valueAsNumber,risk:[...form.querySelectorAll('[name=risk]')].filter(x=>x.checked).length,disease:$('disease').value,extra:$('extra').value,dmLong:$('dmLong').checked,dmOrgan:$('dmOrgan').checked,dmRisk:$('dmRisk').checked,target:$('target').value,renal:$('renal').value,hepatic:$('hepatic').value,frailty:$('frailty').value,prior:$('prior').value,interactions:$('interactions').checked}}
+function read(){return {ldl:$('ldl').valueAsNumber,hdl:$('hdl').valueAsNumber,risk:[...form.querySelectorAll('[name=risk]')].filter(x=>x.checked).length,disease:$('disease').value,extra:$('extra').value,dmLong:$('dmLong').checked,dmOrgan:$('dmOrgan').checked,dmRisk:$('dmRisk').checked,target:$('target').value,renal:$('renal').value,hepatic:$('hepatic').value,frailty:$('frailty').value,prior:$('prior').value,interactions:$('interactions').checked,lifestyle:$('lifestyle').checked}}
+function verdict(id,label,title,detail,kind,link){
+ const el=$(id);el.className='verdict'+(kind?' '+kind:'');el.replaceChildren();
+ const l=document.createElement('span');l.className='label';l.textContent=label;el.append(l);
+ const h=document.createElement('strong');h.className='headline';h.textContent=title;el.append(h);
+ if(detail){const t=document.createElement('p');t.textContent=detail;el.append(t);}
+ if(link){const t=document.createElement('p');const a=document.createElement('a');a.href='#safetySection';a.textContent='처방 전 확인사항으로 이동';t.append(a);el.append(t);}
+}
 function render(){
  const p=read(),r=assess(p);
  $('dmFields').classList.toggle('hide',p.disease!=='dm');
  $('copyStatus').textContent='';
  for(const k of ['count','threshold','goal','reduction'])$(k).textContent='—';
  $('copy').disabled=!r.valid;
- if(!r.valid){$('coverage').className='score';$('coverage').textContent='LDL-C와 HDL-C를 입력해 주세요.';$('clinical').textContent='급여와 임상 치료 권고는 별개입니다.';$('dose').textContent='검사 수치 및 안전성 확인 후 표시됩니다.';$('combo').textContent='목표 미달 시 증량 또는 병용을 고려합니다.';$('emr').value='';return;}
+ if(!r.valid){verdict('coverage','건강보험 급여 (초회 LDL 수치 기준)','LDL-C · HDL-C 입력 필요','','');verdict('clinical','임상 치료 권고','판정 대기','','');verdict('action','지금 어떻게 할까요?','판정 대기','','');$('goalNote').textContent='임상 목표치는 보험 급여 시작 수치와 다릅니다.';$('dose').className='dose neutral';$('dose').textContent='검사 수치 입력 후 표시됩니다.';$('combo').textContent='목표 미달 시 증량 또는 병용을 고려합니다.';$('emr').value='';return;}
  $('count').textContent=r.count+'개';$('threshold').textContent='≥ '+r.threshold;$('goal').textContent='< '+r.goal;$('reduction').textContent=Math.ceil(r.reduction)+'%';
- $('coverage').className='score '+(r.coverage?'ok':'no');
- $('coverage').textContent=(r.coverage?'초회 급여 수치 기준 충족':'초회 급여 수치 기준 미충족')+' · 실제 급여는 치료 이력, 최신 고시 및 약제별 기준 확인';
- $('clinical').textContent=r.clinical;
+ const coverageTitle=r.coverage?'급여 수치 기준 충족':'급여 수치 기준 미충족';
+ const coverageDetail='치료 전 LDL-C '+p.ldl+' mg/dL '+(r.coverage?'≥':'<')+' '+r.threshold+' mg/dL ('+r.coverageReason+'). '+(r.coverage?'허가사항 및 개별 급여 조건 충족 시 급여 처방 가능.':'이 일반원칙의 초회 기준에는 해당하지 않음. 기존 급여 이력 및 개별 약제 기준 확인.');
+ verdict('coverage','건강보험 급여 (초회 LDL 수치 기준)',coverageTitle,coverageDetail,r.coverage?'ok':'warn');
+ verdict('clinical','임상 치료 권고',r.clinicalTitle,r.clinical,r.clinicalStatus==='recommend'?'ok':'no');
+ verdict('action','지금 어떻게 할까요?',r.actionTitle,r.actionText,r.actionClass,r.needs&&r.actionClass!=='ok');
+ $('goalNote').textContent=r.goalNote;
+ $('dose').className='dose'+(r.doseState?' '+r.doseState:'');
  $('dose').replaceChildren();const strong=document.createElement('strong');strong.textContent=r.dose;$('dose').append(strong);
  if(r.rationale){const para=document.createElement('p');para.textContent=r.rationale;$('dose').append(para);}
  $('combo').textContent=r.combo;
- $('emr').value='[Dyslipidemia 평가 초안]\n치료 전 LDL-C '+p.ldl+', HDL-C '+p.hdl+' mg/dL. 급여 위험인자 '+r.count+'개. 초회 LDL 급여 기준 ≥'+r.threshold+' mg/dL ('+(r.coverage?'수치 충족':'수치 미충족')+').\n임상 목표 LDL-C <'+r.goal+' mg/dL'+(r.asc?' 및 기저치 대비 ≥50% 감소':'')+'. '+r.clinical+'\n처방 검토: '+r.dose+'. '+r.rationale+'\n'+r.combo+'\n기저 간·신기능/상호작용 확인 후 약 4주 뒤 lipid profile 및 이상반응 재평가. 최종 처방 및 급여 확인 필요.';
+ $('emr').value='[Dyslipidemia 평가 초안]\n치료 전 LDL-C '+p.ldl+', HDL-C '+p.hdl+' mg/dL. 급여 위험인자 '+r.count+'개. '+coverageTitle+' (LDL ≥'+r.threshold+' 기준).\n임상: '+r.clinicalTitle+' / 목표 LDL-C <'+r.goal+' mg/dL, 필요 감소율 약 '+Math.ceil(r.reduction)+'%. '+r.clinical+'\n계획: '+r.actionTitle+'. '+r.actionText+'\n처방 후보(확정 아님): '+r.dose+'. '+r.rationale+'\n'+r.combo+'\n시작 또는 용량 조정 시 약 4주 뒤 lipid profile 및 이상반응 재평가. 최종 처방 및 급여 확인 필요.';
 }
 form.addEventListener('input',render);form.addEventListener('change',render);form.addEventListener('submit',e=>e.preventDefault());form.addEventListener('reset',()=>queueMicrotask(render));$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('emr').value);$('copyStatus').textContent='복사 완료';}catch(e){$('emr').focus();$('emr').select();$('copyStatus').textContent='기록을 선택했습니다. Ctrl/Cmd+C로 복사하세요.';}});render();
 </script>
