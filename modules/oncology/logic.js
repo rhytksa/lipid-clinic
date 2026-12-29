@@ -114,7 +114,7 @@ function refillPrior(){
 function planModel(p){
  const out=[],add=(id,reason)=>out.push({id,reason}),notes=[];
  if(p.red||p.ps>=3&&p.ps!==null)return {out,notes:['급성 문제 또는 ECOG 3–4: 전신치료 자동 후보 보류. 증상 완화와 가역 원인·전문의 평가 우선.']};
- if(p.ps===null)return {out,notes:['상단 ECOG를 입력하면 치료 후보를 검토합니다.']};
+ if(p.ps===null)return {out,notes:['Planner의 ECOG PS를 입력하면 치료 후보를 검토합니다.']};
  if(p.resect==='resect'){notes.push('R0 가능성 재평가: MDT·외과 협진 우선. 전이 여부, 해부학·절제 범위, FLR 및 전신상태 확인. 수술을 자동 확정하지 않음.');return {out,notes};}
  if(p.cancer==='btc'&&p.resect==='local'&&['response','stable'].includes(p.response))notes.push('치료 반응 시 CT/MRI restaging 및 MDT에서 conversion surgery/국소치료 가능성을 재평가 (ESMO BTC).');
  if(p.line>0&&(!p.prior||!p.response))return {out,notes:[...notes,'이전 고식적 요법과 반응/독성을 입력하십시오.']};
@@ -142,10 +142,13 @@ function historyInputs(){
  if(!box){box=make('div');box.id='oncFullHistory';host.after(box);}
  const key=value('oncCancer')+'|'+count;
  if(box.dataset.key!==key){const old=Array.from(box.querySelectorAll('select')).map(x=>x.value);const same=box.dataset.key?.split('|')[0]===value('oncCancer');box.dataset.key=key;box.replaceChildren();for(let i=1;i<=count;i++){const l=make('label',i+'차 실제 투여 요법','field'),sel=make('select');sel.append(new Option('선택 필요',''));for(const r of dataset.rows.filter(x=>x.cancer===value('oncCancer')&&x.mode==='pal'))sel.append(new Option(r.name,r.id));if(same)sel.value=old[i-1]||'';sel.addEventListener('change',planner);l.append(sel);box.append(l);}}
- host.hidden=true;return Array.from(box.querySelectorAll('select')).map(x=>x.value);
+ host.hidden=true;box.style.gridColumn='1 / -1';box.style.display='grid';box.style.gap='10px';for(const label of box.children){label.style.display='grid';label.style.gridTemplateColumns='minmax(100px, 1fr) minmax(0, 2fr)';label.style.alignItems='center';label.style.gap='8px';}return Array.from(box.querySelectorAll('select')).map(x=>x.value);
 }
 function planner(){
  if(!dataset)return;refillPrior();
+ let local=E('oncPlannerPs');
+ if(!local){const label=make('label','ECOG PS (치료 전략)','field');local=E('oncPs').cloneNode(true);local.id='oncPlannerPs';local.removeAttribute('name');label.append(local);E('oncPlanAdj').closest('label').before(label);local.addEventListener('change',()=>{E('oncPs').value=local.value;E('oncPs').dispatchEvent(new Event('change',{bubbles:true}));planner();});}
+ local.value=E('oncPs').value;
  const ps=value('oncPs')===''?null:Number(value('oncPs'));
  const p={cancer:value('oncCancer'),ps,red:E('oncRed').checked,adj:value('oncPlanAdj'),interval:value('oncPlanInterval'),line:Number(value('oncPlanLine')),prior:value('oncPlanPrior'),response:value('oncPlanResponse'),resect:value('oncPlanResect'),bio:value('oncPlanBio'),nal:value('oncPlanNal')};
  const history=historyInputs();p.prior=history.at(-1)||'';if(history.some(x=>['p-nap','p-nal'].includes(x)))p.nal='yes';
