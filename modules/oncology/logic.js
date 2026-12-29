@@ -137,16 +137,31 @@ function planModel(p){
  else if(p.cancer==='net'){if(p.bio==='nec'){if(p.line===0)add('net-ep','Poorly differentiated NEC: platinum-etoposide 검토.');else notes.push('NEC 후속 치료는 NET과 별도. 전문 MDT/임상시험 검토.');}else if(p.bio==='sstr'){if(p.line===0)add('net-lan','SSTR+ well-differentiated NET의 SSA 후보.');else{add('net-lu','SSTR+ 진행성 NET PRRT 임상 후보; 국내 차수/조건 별도.');add('net-eve','표적치료 후보.');add('net-sun','췌장 NET 표적치료 후보.');}}else notes.push('NET/NEC 구분, Ki-67, 분화도, SSTR, 종양부하 검사부터 확인.');}
  return {out,notes};
 }
+function historyInputs(){
+ const count=Math.min(5,Number(value('oncPlanLine'))||0), host=E('oncPlanPrior').closest('label');let box=E('oncFullHistory');
+ if(!box){box=make('div');box.id='oncFullHistory';host.after(box);}
+ const key=value('oncCancer')+'|'+count;
+ if(box.dataset.key!==key){const old=Array.from(box.querySelectorAll('select')).map(x=>x.value);const same=box.dataset.key?.split('|')[0]===value('oncCancer');box.dataset.key=key;box.replaceChildren();for(let i=1;i<=count;i++){const l=make('label',i+'차 실제 투여 요법','field'),sel=make('select');sel.append(new Option('선택 필요',''));for(const r of dataset.rows.filter(x=>x.cancer===value('oncCancer')&&x.mode==='pal'))sel.append(new Option(r.name,r.id));if(same)sel.value=old[i-1]||'';sel.addEventListener('change',planner);l.append(sel);box.append(l);}}
+ host.hidden=true;return Array.from(box.querySelectorAll('select')).map(x=>x.value);
+}
 function planner(){
  if(!dataset)return;refillPrior();
  const ps=value('oncPs')===''?null:Number(value('oncPs'));
  const p={cancer:value('oncCancer'),ps,red:E('oncRed').checked,adj:value('oncPlanAdj'),interval:value('oncPlanInterval'),line:Number(value('oncPlanLine')),prior:value('oncPlanPrior'),response:value('oncPlanResponse'),resect:value('oncPlanResect'),bio:value('oncPlanBio'),nal:value('oncPlanNal')};
+ const history=historyInputs();p.prior=history.at(-1)||'';if(history.some(x=>['p-nap','p-nal'].includes(x)))p.nal='yes';
  const {out,notes}=planModel(p),box=E('oncPlanResult');box.replaceChildren();
+ if(history.some(x=>!x)){out.length=0;notes.push('모든 이전 차수의 요법을 입력하십시오.');}
+ else if(p.line>0&&['pd','tox'].includes(p.response)&&!p.red&&p.ps!==null&&p.ps<=2&&p.resect!=='resect'){
+ const used=new Set(history);const families=[['p-ffx','p-nal'],['p-gn','p-gem','p-ge','p-gp'],['b-dur','b-pem','btc-gp']];
+ for(let i=out.length-1;i>=0;i--)if(used.has(out[i].id)||families.some(f=>f.includes(out[i].id)&&history.some(x=>f.includes(x))))out.splice(i,1);
+ notes.push('전체 이력 기반 미사용 요법 참고 목록: 아래 목록은 표준 권고 순서가 아니며 교차내성·독성·급여를 별도 평가합니다.');
+ for(const r of dataset.rows.filter(x=>x.cancer===p.cancer&&x.mode==='pal'&&!used.has(x.id)&&(!x.minLine||x.minLine<=p.line+1)&&(!x.maxLine||x.maxLine>=p.line+1)&&!out.some(y=>y.id===x.id))){if(!['p-ts','p-fp','p-fl','p-flp','btc-fl','btc-fp','aov-fl','aov-fp'].includes(r.id))continue;out.push({id:r.id,reason:'미사용 공고 요법 참고; 이전 구성 약제와 교차내성 및 적합성 별도 확인.'});}
+ }
  box.append(make('strong',p.line===0?'1차 치료 후보':p.line+'차 치료 후 재평가 / '+(p.line+1)+'차 후보'));
  for(const n of notes)box.append(make('p',n,'onc-note'));
  for(const item of out){const r=dataset.rows.find(x=>x.id===item.id);if(!r)continue;
   const row=make('div',null,'onc-planner-row');row.append(make('strong',r.name),make('p','임상: '+item.reason),make('p','급여: '+(r.uncertain?'확인 필요 (공고 일반 급여 확정 아님)':'공고 등재 · 차수 및 세부 조건 확인')+' · '+r.date,'muted'),make('p','국내 허가: 최신 품목 허가 및 기관 승인 별도 확인.','muted'),link(dataset.sources[r.source]));
-  const btn=make('button','급여 판정으로 이동');btn.type='button';btn.addEventListener('click',()=>{E('oncMode').value=r.mode;rebuild();E('oncRegimen').value=r.id;selectRegimen();E('oncForm').scrollIntoView({block:'start',behavior:'smooth'});});row.append(btn);box.append(row);
+  const btn=make('button','급여 판정으로 이동');btn.type='button';btn.addEventListener('click',()=>{E('oncMode').value=r.mode;rebuild();E('oncRegimen').value=r.id;selectRegimen();E('oncLine').value=String(p.line+1);renderCoverage();E('oncForm').scrollIntoView({block:'start',behavior:'smooth'});});row.append(btn);box.append(row);
  }
  if(!out.length)box.append(make('p','자동 후보 없음 / 개별 평가 필요.','muted'));
  const source=p.cancer==='pdac'?dataset.sources.esmoP:p.cancer==='btc'?dataset.sources.esmoB:p.cancer==='net'?{label:'ASCO NET 2023',url:'https://pubmed.ncbi.nlm.nih.gov/37774329/'}:dataset.sources.btc;
