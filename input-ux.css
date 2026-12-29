@@ -1,0 +1,33 @@
+/* Shared input UX – scoped to clinic modules. */
+#moduleHost .clinic-ux-summary{background:#f7fafc;border:1px solid #c6d2de;border-radius:12px;padding:14px;margin:0 0 14px;color:#243849;overflow-wrap:anywhere}
+#moduleHost .clinic-ux-summary h3{margin:0 0 6px;font-size:1.05rem}
+#moduleHost .clinic-ux-status{font-weight:700;margin:0 0 4px}
+#moduleHost .clinic-ux-caption{font-size:.82rem;color:#475569;margin:0 0 8px}
+#moduleHost .clinic-ux-group{display:block;margin:10px 0 4px;font-size:.85rem}
+#moduleHost .clinic-ux-item{border-left:3px solid #c62828;margin:5px 0;padding:4px 7px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#moduleHost .clinic-ux-item.conditional{border-color:#c26912}
+#moduleHost .clinic-ux-item.negative{border-color:#64748b}
+#moduleHost .clinic-ux-item small{display:block;flex-basis:100%;font-size:.8rem;color:#485568;margin:0}
+#moduleHost button.clinic-ux-jump{display:inline-block;background:#fff;color:#17435d;border:1px solid #9cb6c7;border-radius:6px;padding:5px 8px;min-height:32px;text-align:left;font-size:.82rem;line-height:1.35;white-space:normal;overflow-wrap:anywhere;max-width:100%;cursor:pointer}
+#moduleHost button.clinic-ux-jump:hover,#moduleHost button.clinic-ux-jump:focus-visible{border-color:#17435d;outline:2px solid #7298af}
+#moduleHost .clinic-ux-verdict-link{margin-top:8px}
+#moduleHost .clinic-ux-info{display:flex;flex-wrap:wrap;gap:4px 7px;align-items:center;margin:3px 0;font-size:.76rem;line-height:1.4;font-weight:500;max-width:100%}
+#moduleHost .clinic-ux-badge{border-radius:4px;padding:2px 5px;background:#eef2f5;color:#465565;white-space:normal}
+#moduleHost .clinic-ux-badge.required{background:#fee2e2;color:#991b1b}
+#moduleHost .clinic-ux-badge.conditional{background:#ffedd5;color:#9a3412}
+#moduleHost .clinic-ux-badge.risk{background:#f1e8f4;color:#693479}
+#moduleHost .clinic-ux-reason{color:#a12620;overflow-wrap:anywhere;flex-basis:100%}
+#moduleHost .clinic-ux-conditional-missing .clinic-ux-reason{color:#9a3412}
+#moduleHost .clinic-ux-invalid .clinic-ux-reason{color:#a12620}
+#moduleHost .clinic-ux-required-missing>input,#moduleHost .clinic-ux-required-missing>select,#moduleHost .clinic-ux-invalid>input,#moduleHost .clinic-ux-invalid>select{border:2px solid #c62828!important;box-shadow:0 0 0 1px #fee2e2}
+#moduleHost .clinic-ux-conditional-missing>input,#moduleHost .clinic-ux-conditional-missing>select{border:2px solid #c26912!important;box-shadow:0 0 0 1px #ffedd5}
+#moduleHost .clinic-ux-invalid>input,#moduleHost .clinic-ux-invalid>select{border-color:#c62828!important}
+#moduleHost .clinic-ux-flash{outline:3px solid #db7b20;outline-offset:4px;border-radius:5px;background:#fff7e6}
+#moduleHost .check:has(.clinic-ux-info){flex-wrap:wrap}
+#moduleHost .check>.clinic-ux-info{flex-basis:100%;margin-left:24px}
+#moduleHost .check.clinic-confirm-label{display:block}
+#moduleHost .clinic-confirm-label>input[hidden]{display:none!important}
+#moduleHost .clinic-confirm{display:block;width:100%;margin:6px 0 0;font-size:1rem}
+#moduleHost .check.clinic-confirm-label>.clinic-ux-info{margin-left:0}
+#moduleHost .clinic-ux-invalid,#moduleHost .clinic-ux-conditional-missing,#moduleHost .clinic-ux-required-missing{scroll-margin-top:20px}
+@media(max-width:640px){#moduleHost .clinic-ux-summary{padding:10px}#moduleHost button.clinic-ux-jump{min-height:40px}#moduleHost .clinic-ux-info{font-size:.75rem}}
