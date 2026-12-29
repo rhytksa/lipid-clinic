@@ -43,6 +43,36 @@
       "label": "HCV · C형간염",
       "description": "C형간염",
       "version": "1"
+    },
+    {
+      "id": "ckd",
+      "label": "CKD · 만성콩팥병",
+      "description": "만성콩팥병",
+      "version": "1"
+    },
+    {
+      "id": "af",
+      "label": "AF · 심방세동",
+      "description": "심방세동",
+      "version": "1"
+    },
+    {
+      "id": "copd",
+      "label": "COPD/Asthma · 호흡기",
+      "description": "COPD / 천식",
+      "version": "1"
+    },
+    {
+      "id": "pain",
+      "label": "Pain · 진통제",
+      "description": "통증 / 진통제",
+      "version": "1"
+    },
+    {
+      "id": "steroid",
+      "label": "Steroid · 감량/예방",
+      "description": "스테로이드",
+      "version": "1"
     }
   ]
 }
