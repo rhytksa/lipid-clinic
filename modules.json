@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "default": "lipid",
+  "modules": [
+    {
+      "id": "lipid",
+      "label": "Lipid · 이상지질혈증",
+      "description": "이상지질혈증",
+      "version": "1"
+    },
+    {
+      "id": "dm",
+      "label": "DM · 당뇨병",
+      "description": "당뇨병",
+      "version": "1"
+    },
+    {
+      "id": "hf",
+      "label": "HF · 심부전",
+      "description": "심부전",
+      "version": "1"
+    }
+  ]
+}
