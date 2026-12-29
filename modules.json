@@ -63,10 +63,46 @@
       "version": "1"
     },
     {
+      "id": "vte",
+      "label": "VTE · DVT/PE",
+      "description": "정맥혈전색전증",
+      "version": "1"
+    },
+    {
+      "id": "gout",
+      "label": "Gout · 통풍",
+      "description": "통풍",
+      "version": "1"
+    },
+    {
+      "id": "thyroid",
+      "label": "Thyroid · 갑상선",
+      "description": "갑상선",
+      "version": "1"
+    },
+    {
+      "id": "anemia",
+      "label": "Anemia · 빈혈",
+      "description": "빈혈",
+      "version": "1"
+    },
+    {
+      "id": "electrolyte",
+      "label": "Electrolyte · 전해질",
+      "description": "전해질",
+      "version": "1"
+    },
+    {
+      "id": "pancreatitis",
+      "label": "Pancreatitis · 췌장염",
+      "description": "급성 췌장염",
+      "version": "1"
+    },
+    {
       "id": "pain",
       "label": "Pain · 진통제",
       "description": "통증 / 진통제",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "steroid",

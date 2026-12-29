@@ -1,58 +1,42 @@
-(function(){'use strict';const id="pain",fields=["type","nrs","rescue","red","tox","tolerant","oral","breakthrough","egfr","liver","risk","review","morphpo","morphiv","civ","oxy","codeine","trampo","tramiv","fpatch","fiv","hydro","peth","apap","nsaid","other"];
-const evaluate=function pain(v,n,need){
-let clinical="판정 대기",coverage="개별 약제 급여 확인 필요",action="처방 검토 보류",ct="no",bt="no",at="no",detail=[];
-const score=n("nrs"),r=n("rescue"),tox=v("tox"),cancer=v("type")==="cancer";
-for(const x of ["type","nrs","red","tox","rescue","tolerant","oral","egfr","liver","risk","review","nsaid","other"])need(x,"통증과 약제 안전성 평가","clinical","required");
-if(v("red")==="yes"||tox==="severe"){clinical="응급 원인/오피오이드 독성 우선";action="추가 투여·증량 보류, 호흡·의식 평가 및 응급 대응";ct=at="warn";return {clinical,coverage,action,ct,bt,at,detail};}
-const keys=["morphpo","morphiv","civ","oxy","codeine","trampo","tramiv","fpatch","fiv","hydro","peth"];
-const z=x=>n(x)??0;
-const subset=4*z("hydro")+z("morphpo")+3*(z("morphiv")+24*z("civ"))+.15*z("codeine")+.25*z("trampo")+.3*z("tramiv");
-const lo=subset+1.5*z("oxy"),hi=subset+2*z("oxy");
-const omitted=["fpatch","fiv","peth"].some(x=>z(x)>0)||v("other")!=="no";
-if(keys.some(x=>n(x)!==null))detail.push("검증된 일부 24시간 opioid 경구 morphine 등가 참고: "+lo.toFixed(1)+(hi===lo?"":"–"+hi.toFixed(1))+" mg/day"+(omitted?" (일부만 계산, 전체 총량 아님)":" (입력된 약만; 누락/공란은 0으로 계산)")+". 새 약 처방량으로 그대로 사용 금지.");
-if(omitted)detail.push("펜타닐 패치/IV, pethidine 및 기타 opioid는 합산 제외. 약제·방향별 환산, 불완전 교차내성, 제형·신장기능 검토. Pethidine 만성 통증 회피.");
-if(cancer){need("breakthrough","점막흡수 fentanyl 급여 평가","coverage","conditional");
-if(v("breakthrough")==="yes"&&v("oral")==="no")coverage="점막흡수 fentanyl: 암성 돌발통증 고시 요건 일부 부합 (내약성·경구불가 사유 확인)";
-else if(v("breakthrough")==="no"||v("oral")==="yes")coverage="점막흡수 fentanyl 일반 암성 돌발 급여 조건 미충족";
-}
-if(score!==null&&v("type")&&tox){
-if(tox==="moderate"){clinical="부작용 조절·감량/회전 검토 우선";ct="warn";}
-else if(score===0||score<=4){clinical=r!==null&&r>=3?"반복 돌발통증 · 기저통증 조절 재평가":"기존 치료 유지/감량 또는 비마약성 조절 검토";ct="ok";}
-else {clinical=cancer?(score>=7?"중증 암성 통증 · 신속한 재평가/적정":"중등도 암성 통증 · 속효성 약제 적정 검토"):"비암성 통증 · 원인 치료 및 다중양식 진통 우선";ct="no";}
-if(cancer&&score>=5&&v("tolerant")==="yes"&&r!==null&&r>=3&&tox!=="moderate")detail.push("지속 통증/반복 rescue: 실제 24h 사용량·효과를 검토해 기저 진통제 조정 고려. 자동 증량량은 산출하지 않음.");
-if(v("tolerant")!=="yes")detail.push("내약성 미확인/초치료: 장시간형·패치·점막흡수 fentanyl 신규 시작 금지; 속효성 적정 및 관찰.");
-}
-if(z("apap")>4000)detail.push("Acetaminophen 총량 >4 g/day: 과량 가능 · 복합제 포함 즉시 검토.");
-if(v("nsaid")==="multi")detail.push("NSAID 2종 이상 중복: 중단/단일제로 재검토. 용량 등가 자동 전환 금지.");
-if(v("risk")==="yes"||(n("egfr")!==null&&n("egfr")<60))detail.push("NSAID 신장/출혈/HF 위험: 회피 또는 전문 검토.");
-if(n("egfr")!==null&&n("egfr")<30)detail.push("중증 신장애: morphine·codeine·pethidine 축적/독성 위험, 대체제 전문 검토.");
-if(v("liver")==="yes")detail.push("간기능 장애: opioid/acetaminophen 용량 및 간경변 NSAID 금기 검토.");
-if(v("review")==="yes"&&v("red")==="no"&&tox&&tox!=="severe"&&score!==null&&n("egfr")!==null&&v("liver")&&v("risk")&&v("tolerant")){action="효과·부작용에 따른 조정 검토 (직접 용량 결정)";at="no";}
-detail.push("변비 예방/치료, 진정·호흡·오심 및 통증 재평가. 신경병증·골전이·폐쇄 등 원인별 보조치료/시술 고려.");
-return {clinical,coverage,action,ct,bt,at,detail};
-};
+(function(){'use strict';const id='pain',meds=['morphpo','morphiv','civ','oxy','codeine','trampo','tramiv','fpatch','fiv','hydro','peth'];
+function equiv(z){const b=z('morphpo')+3*z('morphiv')+72*z('civ')+.15*z('codeine')+.25*z('trampo')+.3*z('tramiv')+.3*z('fiv')+4*z('hydro');return [b+1.5*z('oxy')+1.44*z('fpatch'),b+2*z('oxy')+2.88*z('fpatch')];}
+const options=[['Morphine PO','mg/24h',1,1],['Morphine IV/SC','mg/24h',3,3],['Morphine CIV (24h)','mg/h',72,72],['Oxycodone PO','mg/24h',2,1.5],['Hydromorphone PO','mg/24h',4,4],['Codeine PO','mg/24h',.15,.15,240],['Tramadol PO','mg/24h',.25,.25,400],['Tramadol IV','mg/24h',.3,.3,400],['Fentanyl IV','µg/24h',.3,.3]];
 ClinicModule.register(id,function(){
- const page=document.getElementById(id+'Page'),form=document.getElementById(id+'Form'),q=k=>document.getElementById(id+'-'+k),out=k=>document.getElementById(id+k);
- const v=k=>q(k)?.value??'',n=k=>{const x=q(k);return x&&x.value!==''&&x.validity.valid&&Number.isFinite(x.valueAsNumber)?x.valueAsNumber:null;};
- const make=(tag,cls,t)=>{const e=document.createElement(tag);e.className=cls;e.textContent=t;return e;};
- const verdict=(suffix,label,value,style)=>{const e=out(suffix);e.className='verdict '+style;e.replaceChildren(make('span','label',label),make('strong','headline',value));};
- function render(){
-  const missing=[];
-  if(id==='copd'){for(const l of form.querySelectorAll('[data-path]'))l.hidden=l.dataset.path==='copd'?v('dx')!=='copd':!['asthma','both'].includes(v('dx'));}
-  const result=evaluate(v,n,(k,why,scope,kind)=>{const e=q(k);if(e&&(e.type==='number'?n(k)===null:!v(k)))missing.push(k);});
-  const bad=fields.filter(k=>!q(k).closest('label').hidden&&!q(k).validity.valid);
-  if(bad.length){result.action='입력 오류 확인 · 처방 검토 보류';result.at='warn';if(result.bt==='ok'){result.coverage='입력 오류 확인 후 급여 평가';result.bt='no';}}
-  if(missing.length&&result.at==='ok'){result.action='필수/조건부 입력 확인 후 처방 검토';result.at='no';}
-  verdict('Coverage','건강보험 급여 (대상 조건)',result.coverage,result.bt);
-  verdict('Clinical','임상 치료 권고',result.clinical,result.ct);
-  verdict('Action','처방 안전성 / 다음 단계',result.action,result.at);
-  out('Details').replaceChildren(...result.detail.map(t=>make('li','',t)));
-  const vals=fields.filter(k=>v(k)!==''&&!q(k).closest('label').hidden).map(k=>{const e=q(k);return e.closest('label').childNodes[0].textContent.trim()+': '+(e.tagName==='SELECT'?e.selectedOptions[0].textContent:e.value);});
-  out('Emr').value=['[통증 / 진통제 진료 참고 — 자동 산출, 직접 검증 필요]',...vals,'급여: '+result.coverage,'임상: '+result.clinical,'안전성: '+result.action,...result.detail,...(missing.length||bad.length?['입력 미완료/오류 있음']:[])].join('\n');
- }
- if(window.ClinicInputUX)window.ClinicInputUX.register(id+'Page',{form:id+'Form',result:id+'Results',verdicts:{coverage:id+'Coverage',clinical:id+'Clinical',safety:id+'Action'},confirm:[],risk:[],build(t){evaluate(v,n,(k,why,scope,kind)=>t.require(id+'-'+k,why,scope,kind));}});
- form.addEventListener('input',render);form.addEventListener('change',render);form.addEventListener('reset',()=>queueMicrotask(render));
- out('Copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out('Emr').value);out('CopyStatus').textContent='복사 완료';}catch(e){out('Emr').select();out('CopyStatus').textContent='자동 복사 불가: 선택된 내용을 직접 복사하세요.';}});
- render();
-});
-})();
+const form=document.getElementById('painForm'),q=k=>document.getElementById('pain-'+k),out=k=>document.getElementById('pain'+k),v=k=>q(k)?.value??'',n=k=>{const e=q(k);return e&&e.value!==''&&e.validity.valid&&Number.isFinite(e.valueAsNumber)?e.valueAsNumber:null;},z=k=>n(k)??0;
+const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e;};
+const verd=(k,label,t,style='no')=>{const e=out(k);e.className='verdict '+style;const a=el('span',label),b=el('strong',t);a.className='label';b.className='headline';e.replaceChildren(a,b);};
+const fmt=x=>Number(x.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2}),range=(a,b)=>Math.abs(a-b)<.00001?fmt(a):fmt(a)+'–'+fmt(b);
+function render(){
+let bad=meds.filter(k=>v(k)!==''&&n(k)===null),entered=meds.some(k=>n(k)!==null&&n(k)>0),unknown=z('peth')>0||v('other')==='yes',notes=[],rows=[],summary;
+for(const k of meds){const e=q(k);e.style.borderColor=bad.includes(k)?'#b91c1c':'';e.setAttribute('aria-invalid',bad.includes(k)?'true':'false');}
+const [lo,hi]=equiv(z);
+if(bad.length){summary='입력 오류: 범위·단위 확인';out('Error').textContent=bad.map(k=>q(k).closest('label').childNodes[0].textContent.trim()).join(', ')+' — 유효한 0 이상 수치를 입력하세요.';}
+else if(!entered){summary='사용 중인 진통제를 입력하세요';out('Error').textContent=unknown?'환산 불가 약제 있음. 전체 약력 확인 필요.':'';}
+else if(unknown){summary='전체 환산 불가';out('Error').textContent='Pethidine 또는 기타 opioid가 포함되어 있습니다. 일부만으로 전체 등가량을 산출하지 않습니다.';}
+else{summary=range(lo,hi)+' mg/24h';out('Error').textContent=v('other')===''?'입력된 약만 합산했습니다. 기타 opioid 미입력 시 실제 총량과 다를 수 있습니다.':'';for(const [label,unit,divLo,divHi,max] of options){const a=lo/divLo,b=hi/divHi;rows.push([label, max&&b>max?'일반 최대량 초과 범위 · 전환 제외':range(a,b)+' '+unit]);}
+rows.push(['Fentanyl patch','별도 제품 허가 전환표 적용 (자동 산출 제외)']);rows.push(['Pethidine','전환 권장하지 않음']);
+if(z('fpatch')>0)notes.push('기존 patch는 심평원 부록 경험적 IV morphine 범위에서 추정한 넓은 등가 범위. 제형별 전환표 우선.');
+if(z('oxy')>0)notes.push('Oxycodone 15–20 mg PO ≈ morphine 30 mg PO 범위 사용.');
+}
+verd('Total','입력된 opioid의 경구 morphine 등가량 (이론값)',summary,bad.length||unknown?'warn':entered?'ok':'no');
+out('Rows').replaceChildren(...rows.map(([a,b])=>{const tr=el('tr','');tr.append(el('td',a),el('td',b));return tr;}));
+let clinical='NRS/부작용 입력 시 조절 방향 표시',action='등가량은 처방량 아님 · 회전 전 안전성 검토',coverage='개별 약제 급여 확인 필요',ct='no',at='no';
+const score=n('nrs'),r=n('rescue'),tox=v('tox');
+if(v('red')==='yes'||tox==='severe'){clinical='응급 원인 또는 opioid 독성 우선';action='추가 투여/증량 보류 · 즉시 호흡·의식 및 응급 평가';ct=at='warn';}
+else if(tox==='moderate'){clinical='부작용 우선 조절 · 감량/회전 고려';ct='warn';}
+else if(score!==null&&tox){if(score<=3&&(r??0)<3){clinical='조절 양호 · 유지 또는 감량 검토';ct='ok';}else if(score>=7){clinical='중증 통증 · 원인 확인 및 신속 재평가';ct='warn';}else{clinical='조절 불충분 · rescue 효과/기저치료 재평가';}if(r!==null&&r>=3)notes.push('추가 투여 반복: 실제 총량 및 효과 확인 후 기저치료 조정 검토.');}
+if(v('type')==='cancer'){if(v('breakthrough')==='yes'&&v('oral')==='no')coverage='점막흡수 fentanyl: 일부 급여 조건 해당 · 내약성/경구불가 사유 확인';else if(v('breakthrough')==='no'||v('oral')==='yes')coverage='점막흡수 fentanyl 일반 암성 돌발 급여 조건 미충족 가능';}
+if(v('tolerant')!=='yes')notes.push('내약성 미확인: fentanyl patch/점막 제형 신규 시작 금지.');
+if(n('egfr')!==null&&n('egfr')<30)notes.push('중증 신장애: morphine/codeine/pethidine 축적 위험, 대체제 검토.');
+if(v('liver')==='yes')notes.push('중증 간장애: 용량 및 간격 별도 검토.');
+if(z('apap')>4000)notes.push('Acetaminophen 4 g/day 초과: 즉시 검토.');
+if(v('nsaid')==='multi')notes.push('NSAID 중복: 단일제로 검토. 비마약제는 opioid 등가환산에 포함하지 않음.');
+if(v('risk')==='yes')notes.push('NSAID 신장/출혈 등 위험 확인.');
+if(bad.length){action='입력 오류 수정 필요 · 처방 검토 보류';at='warn';}
+if(unknown){notes.push('환산하지 못한 약제 포함: 전문 약력 검토 필요.');}
+notes.push('변비·오심·진정·호흡 및 통증 재평가. 완전한 약력과 교차내성 검토 없는 자동 회전/증량 금지.');
+verd('Clinical','통증 조절 방향',clinical,ct);verd('Action','처방 안전성',action,at);verd('Coverage','급여',coverage);out('Details').replaceChildren(...notes.map(t=>el('li',t)));
+const vals=meds.filter(k=>v(k)!=='').map(k=>q(k).closest('label').childNodes[0].textContent.trim()+': '+v(k));out('Emr').value=['[진통제 등가 참고 — 실제 처방량 아님]',...vals,'경구 morphine 등가: '+summary,...rows.map(([a,b])=>a+': '+b),'조절: '+clinical,'안전성: '+action,'급여: '+coverage,...notes].join('\n');
+}
+form.addEventListener('input',render);form.addEventListener('change',render);form.addEventListener('reset',()=>queueMicrotask(render));out('Copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out('Emr').value);out('CopyStatus').textContent='복사 완료';}catch(e){out('Emr').select();out('CopyStatus').textContent='자동 복사 불가: 직접 복사하세요.';}});render();
+});})();
