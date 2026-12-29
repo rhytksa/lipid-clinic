@@ -172,7 +172,8 @@ function gcsfModel(p){
  let clinical='FN 위험 및 이전 합병증을 확인하십시오.';
  if(p.prev==='yes')clinical=p.intensity==='yes'?'이차 예방 G-CSF 권고 검토 (용량강도 유지 필요).':'이차 예방 또는 감량/지연을 개별 검토.';
  else if(p.risk==='high')clinical='FN ≥20%: 일차 예방 권고 검토 (동등한 대체 요법 여부 확인).';
- else if(['mid','low'].includes(p.risk))clinical=p.age!==null&&p.age>=65||p.factor==='yes'?'추가 위험인자 고려해 일차 예방 검토 (동등 대체 요법 없을 때).':p.factor==='no'&&p.age!==null?'일률적 일차 예방 권고 아님.':'추가 위험인자/나이 확인 필요.';
+ else if(p.risk==='mid')clinical=p.age!==null&&p.age>=65||p.factor==='yes'?'추가 위험인자 고려해 일차 예방 검토 (동등 대체 요법 없을 때).':p.factor==='no'&&p.age!==null?'일률적 일차 예방 권고 아님.':'추가 위험인자/나이 확인 필요.';
+ if(p.risk==='low'&&p.prev!=='yes')clinical='FN <10%: 일률적 일차 예방 권고 아님; 예외적 환자 위험은 개별 평가.';
  let coverage='최신 공고의 해당 요법·제제·투여주기 확인 필요. FN 위험만으로 급여 확정 불가.';
  if(['p-neo','p-affx'].includes(p.regimen)){
   if((p.age!==null&&p.age>=65)||p.prev==='yes')coverage='2026.01 통합본 기준 조건에 해당하는 후보 (65세 이상 또는 예방 없이 이전 FN/용량제한 ANC <500). 2026.12 세부 부록 미확인: 현행 급여 확인 필요.';
@@ -182,7 +183,9 @@ function gcsfModel(p){
  return [clinical,coverage];
 }
 function gcsf(){
- if(!dataset)return;const p={age:validNum('oncGage'),risk:value('oncGrisk'),factor:value('oncGfactor'),prev:value('oncGprev'),fever:value('oncGfever'),intensity:value('oncGintensity'),regimen:chosen?.id};
+ if(!dataset)return;
+ const risk=E('oncGrisk');const id=chosen?.id||'';if(risk.dataset.regimen!==id){risk.dataset.regimen=id;const map={'p-ffx':'mid','p-neo':'mid','p-affx':'mid','p-gn':'low','p-gem':'low','p-ag':'low'};risk.value=map[id]||'';}
+ let info=E('oncGriskInfo');if(!info){info=make('p',null,'muted');info.id='oncGriskInfo';risk.after(info);}info.textContent='선택 요법: '+(chosen?.name||'미선택')+' · 위험도는 대표 연구 기반 참고값이며 환자별 위험 및 실제 프로토콜에 따라 수정 가능. 미확인 요법은 자동 추정하지 않음.';const p={age:validNum('oncGage'),risk:value('oncGrisk'),factor:value('oncGfactor'),prev:value('oncGprev'),fever:value('oncGfever'),intensity:value('oncGintensity'),regimen:chosen?.id};
  const [clin,cov]=gcsfModel(p),box=E('oncGresult');box.replaceChildren(make('strong','임상: '+clin),make('p','급여: '+cov),link(dataset.sources.ascoG),make('p','현행 확인:','muted'),link(dataset.sources.gcsf),make('p',''),link(dataset.sources.gcsfRecent));
  const anc=validNum('oncGanc');if(anc!==null&&anc<500)box.append(make('p','현재 ANC <500: 감염·발열 여부와 치료적 G-CSF 기준을 별도 평가.','onc-note'));
  const product=dataset.refund.products[Number(value('oncRefundProduct'))],used=validNum('oncRefundUsed'),rbox=E('oncRefundResult');
