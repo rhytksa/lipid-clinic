@@ -38,8 +38,8 @@ function assessHF(p){
  let sgCov=no('확인 필요','HF 확진, EF, NYHA 및 당뇨병 여부 확인');
  if(confirmed&&stable&&p.nyha!==null){
    if(!sym||ef>40)arCov=no('신규 급여 기준 미충족','확인한 고시: EF ≤40% 및 NYHA II–IV. HFimpEF의 유지 급여/기존 이력 별도 확인.');
-   else if(p.standard)arCov=yes('급여 조건 충족 (조건부)','EF ≤40%, NYHA II–IV, 표준치료 병용. ACEi/ARB 동시투여 불인정; 실제 전환·품목 확인.');
-   else arCov=no('표준치료 병용 확인 필요','EF/NYHA 기준 충족, BB/MRA 등 표준치료 병용 조건 확인.');
+   else if(p.standard||p.bb!=='none'&&p.bb!=='other'||p.mra!=='none'&&p.mra!=='other')arCov=yes('급여 조건 충족 (조건부)','고시 2023-120: EF ≤40%, NYHA II–IV, BB/MRA 등 표준치료와 병용. ACEi/ARB 동시투여 불인정. 현재 입력상 병용 근거 있음.');
+   else arCov=no('표준치료 병용 조건 미충족/미확인','EF/NYHA 충족. 현재 BB/MRA 없음 또는 미확인. Entresto는 BB/MRA 등 표준치료와 병용할 때 급여 인정 (고시 2023-120). ACEi/ARB 병용 불인정.');
    if(p.diabetes==='yes')sgCov=no('당뇨 급여 별도 확인','T2DM은 당뇨병용제 일반원칙 및 개별 고시 적용; DM 탭 참고.');
    else if(p.diabetes==='unknown')sgCov=no('당뇨 여부 확인 필요','비당뇨 HF 고시 적용 여부 확인.');
    else if(!sym)sgCov=no('신규 급여 기준 미충족','비당뇨 만성 HF NYHA II–IV 필요.');
@@ -86,7 +86,7 @@ function assessHF(p){
  if(p.bb==='carv'&&(p.hr===null||p.hr<65||ef>45||!p.stableStd))bBlocks.push('Carvedilol 대표 국내 제품: HR ≥65, EF ≤45, 기본 치료 ≥4주 안정 조건 확인');
  if(p.bb==='other')bBlocks.push('근거 BB 성분 확인');
  const bPlan=p.bb==='none'?'Bisoprolol 1.25 mg QD 시작 후보, 목표 10 mg QD; ≥2주 간격. Carvedilol은 국내 허가조건 검토 후 대안.':p.bb==='biso'?titrate(p.bbDose,[1.25,2.5,3.75,5,7.5,10],'mg QD','≥2주'):p.bb==='carv'?titrate(p.bbDose,[3.125,6.25,12.5,25],'mg BID','≥2주'):'약제 확인.';
- row('2. 근거 기반 Beta blocker',p.bb,confirmed&&foundation&&(sym||imp),no('품목별 급여 확인','대표 제품 HF 허가, 개별 품목 급여·처방 조건 확인.'),bBlocks,bPlan);
+ row('2. 근거 기반 Beta blocker',p.bb,confirmed&&foundation&&(sym||imp),p.bb==='none'||p.bb==='biso'?confirmed&&stable&&ef<=40?no('콩코르 HF 허가 대상 · 등재 미확인','콩코르 2.5mg: 좌심실 수축기능 저하 안정형 만성 HF, ACEi·이뇨제 등 병용 허가. 별도 HF 제한고시는 확인되지 않음; 약가 등재 자료는 미확인.') :no('HF 허가 대상 확인','콩코르: 안정형 만성 수축기능 저하 HF에서 사용.') :no('현 사용 제품 확인','Carvedilol 등 제품별 허가가 다름. 대표 제품 EF ≤45%, HR ≥65, 기본치료 안정 조건.'),bBlocks,bPlan);
  const mBlocks=[];
  const useFine=p.mra==='fine'||(p.mra==='none'&&ef>=50);
  if(lowBP)mBlocks.push('저혈압/미확인: 안전성 검토');
@@ -102,7 +102,7 @@ function assessHF(p){
  else if(p.mra==='spiro')mPlan=titrate(p.mraDose,[12.5,25,50],'mg QD','약 4주')+' K/Cr 확인, 기존 MRA와 중복 금지.';
  else if(p.mra==='fine')mPlan='현재 '+(p.mraDose??'미입력')+' mg/day. 치료 시작 시 eGFR에 따라 목표 20/40 mg QD; 시작 당시 신기능·최근 K/eGFR 변화 확인 후 개별 증량 (자동 산출 안 함).';
  else mPlan='제품별 시작·목표, CrCl 및 K 확인.';
- row('3. MRA',p.mra,confirmed&&(sym||imp),no('품목별 급여 확인',useFine?'Finerenone HF 별도 급여 최신 고시 미확인; T2DM CKD 고시와 혼동 금지.':'개별 제품 허가·급여 확인.'),mBlocks,mPlan);
+ row('3. MRA',p.mra,confirmed&&(sym||imp),useFine?no('Finerenone HF 급여 미확인','HF 별도 고시 확인되지 않음; T2DM CKD 급여 기준을 HF에 적용하지 않음.'):p.mra==='none'||p.mra==='spiro'?confirmed&&sym?yes('알닥톤 급여 등재 · HF 허가','알닥톤 25mg 보험코드 648900610, 2026.07.01 급여 등재. 울혈성 HF 적응증; 별도 EF/NYHA 제한고시 확인되지 않음.'):no('HF 진단 확인 필요','알닥톤 25mg 급여 등재, 울혈성 HF 허가.'):no('현재 제품의 허가 범위','Eplerenone 등 별도 제품 조건.'),mBlocks,mPlan);
  const sgBlocks=[];
  const newSg=p.sg==='none'?(p.g!==null&&p.g<25?'empa':'dapa'):p.sg;
  if(lowBP)sgBlocks.push('저혈압/저혈량 위험 평가');

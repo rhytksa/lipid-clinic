@@ -12,13 +12,13 @@
       "id": "dm",
       "label": "DM · 당뇨병",
       "description": "당뇨병",
-      "version": "3"
+      "version": "4"
     },
     {
       "id": "hf",
       "label": "HF · 심부전",
       "description": "심부전",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "oncology",

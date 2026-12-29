@@ -9,7 +9,7 @@ function evaluate(p){
  const a=p.unreliable?null:p.a, ge=(v,n)=>v!==null&&v>=n;
  const stages=p.stage, dxCriteria=Number(ge(a,6.5))+Number(ge(p.f,126))+Number(ge(p.o,200));
  const symptomatic=p.sym&&ge(p.r,200);
- const confirmed=p.dx==='confirmed'||symptomatic||dxCriteria>=2;
+ const confirmed=p.dx==='confirmed'||symptomatic||dxCriteria>=2||p.mode==='follow'&&[1,2,3,4].includes(p.rawStage);
  const severe=p.sym||p.cat|| (a!==null&&a>10)||[p.f,p.r,p.pp,p.o].some(v=>ge(v,300));
  const low=[p.f,p.r,p.pp,p.o].some(v=>v!==null&&v<70);
  const diagnosis=confirmed?'확진 / 기준 충족':dxCriteria===1?'확진 검사 필요':(a!==null||p.f!==null||p.o!==null||p.r!==null)?'진단 기준 미충족':'검사 입력 필요';
@@ -18,7 +18,7 @@ function evaluate(p){
  const monoFail=ge(a,7)||ge(p.f,130)||ge(p.pp,180);
  const tripleFail=ge(a,7);
  const need=(stages===0||ge(a,p.goal)|| (a===null&&monoFail)||severe);
- const history=stages===1?[p.med1]:stages===2?[p.med1,p.med2]:[];
+ const history=stages===1?[p.med1]:stages===2?[p.med1,p.med2]:stages===3&&p.rawStage===3?[p.med1,p.med2,p.med3,p.med4].filter(Boolean):[];
  const historyValid=stages===0||stages===3||history.every(k=>k&&['met','lina','sita','dapa','empa','su','pio'].includes(k))&&new Set(history.map(k=>drugs[k][1])).size===history.length;
  let candidate=p.candidate;
  const available=k=>!history.some(h=>drugs[h]?.[1]===drugs[k]?.[1]);
@@ -114,7 +114,7 @@ function insulinPlan(p,r){
  const alt=p.insProduct==='degludec'?'Glargine (란투스)':'Degludec (트레시바)';
  const existing=stage===3&&p.insExisting==='ins',unknownExisting=stage===3&&p.insExisting==='unknown';
  const names={type1:'LADA/1형 감별 곤란',complication:'고혈당 관련 급성 합병증',organ:'신장·간손상',vascular:'심근경색·뇌졸중',acute:'급성질환·수술',preg:'임신'};
- const initial=stage===0&&a!==null&&a>=9, oral=stage>0&&stage<3&&r.historyValid&&a!==null&&a>=7;
+ const initial=stage===0&&a!==null&&a>=9, oral=stage===2&&r.historyValid&&a!==null&&a>=7;
  let cov,insurance='unknown';
  if(!r.confirmed){cov=['확진/급여 평가 전','일반 T2DM 급여는 진단 근거가 필요합니다. 급성 위기 치료는 지연하지 않음.','no'];}
  else if(existing){cov=['기존 인슐린 유지/변경 급여 확인','과거 시작 및 현재 병용 이력에 따라 평가. 현재 수치만으로 신규 기준 적용 금지.','no'];}
@@ -155,10 +155,80 @@ function insulinPlan(p,r){
  return {cov,insurance,prod,plan,rx,desc:acute||existing||unknownExisting?'':schedule,reasons,clinically,next,keep,pay,suitable,acute,existing};
 }
 
+
+function newInsulinRoute(p,r,ip){
+ if(!ip.suitable){if(ip.reasons.length){ip.rx='신규 인슐린 용량 확정 전 확인 필요';ip.desc='안정적인 제2형 외래라면 기저 하루 1회, 식후 고혈당 동반 시 식사 인슐린 또는 혼합형을 평가합니다. 아래 누락 조건부터 확인하세요.';}return ip;}
+ const f=p.f,pp=p.pp, highPP=pp!==null&&pp>=180, both=f!==null&&f>=180&&pp!==null&&pp>=250;
+ if(highPP&&p.insPattern==='regular'&&p.w!==null){
+  ip.plan='혼합형 인슐린 2회 시작 후보';
+  ip.rx='NovoMix 30 (인슐린 아스파트 30/70) 아침 식전 6단위 + 저녁 식전 6단위 SC';
+  ip.desc='식사 규칙적·2회 주사 선호, 식후 고혈당 동반. 기저인슐린이나 별도 식사 인슐린을 동시에 시작하지 않습니다. 국내 제품 초기 용량 참고. '+(both?'심한 공복·식후 고혈당으로 조기 재평가 필수.':'');
+  ip.next='아침 식전·저녁 식전 혈당 매일 기록; 2–3일 이내 확인. 저혈당 시 해당 시간대 원인·앞선 주사 용량 평가. 식사 거르면 투약 계획 재평가. 혼합형 제품별 급여 확인.';
+  if(ip.insurance==='yes')ip.cov=['초기 인슐린 수치 충족 · 혼합형 품목 확인','기저 단독 판정과 동일시하지 않음; 실제 혼합형 품목·병용 조건 확인.','no'];
+ }else if(both&&p.insPattern==='multi'&&p.w!==null&&p.w>=45){
+  const total=Math.floor(p.w*.3), basal=Math.floor(total/2), meal=total-basal, b=Math.floor(meal/3), lunch=Math.floor((meal-b)/2), d=meal-b-lunch;
+  ip.plan='다회 인슐린 (MDI, 하루 4회) 검토 우선';
+  ip.rx='Glargine U100 (란투스) '+basal+'단위 SC 취침 전 + Aspart (노보래피드) 아침 '+b+' / 점심 '+lunch+' / 저녁 '+d+'단위 식전 SC';
+  ip.desc='보수적 TDD 0.3 U/kg/day = '+total+'단위/일, 기저 약 50%·식사 약 50%. 공복·식후 모두 현저히 높은 안정된 T2DM에서 다회요법 후보; FBS ≥180 및 PP2 ≥250은 이 도구의 선별 기준이지 지침의 절대 MDI 기준은 아닙니다. 고정 식사량·자가관리 가능 여부 전제.';
+  ip.next='매 식전·취침 전 혈당/CGM, 식후 기록. 1–3일 이내 용량 재평가. 식사를 하지 않으면 해당 식사 용량을 투여하지 않음(별도 교정 처방 제외). 저혈당 시 해당 인슐린 감량 평가. HbA1c 약 3개월.';
+  if(ip.insurance==='yes')ip.cov=['초기 인슐린 수치 충족 · MDI 조합 확인','기저/초속효성 병용 품목 조건 별도 확인.','no'];
+ }else{
+  ip.desc+=' 기저 단독은 공복혈당을 먼저 낮추는 방법입니다. '+(highPP?'식후혈당도 높아 식사 인슐린/GLP-1 또는 혼합형 강화 가능성이 있습니다. ':'')+'초속효성 인슐린을 처음부터 반드시 병용하는 것은 아닙니다. '+(p.insPattern==='unknown'?'MDI/혼합형 판단에는 식사·주사 여건과 FBS/PP2가 필요합니다.':'');
+ }
+ return ip;
+}
+function existingPlan(p,r){
+ const a=p.unreliable?null:p.a, hasLow=r.low||!['none','unknown'].includes(p.recentLow), good=a!==null&&a<p.goal, repeated=p.repeated==='yes', fastOK=p.f!==null&&p.f>=80&&p.f<=130, ppOK=p.pp!==null&&p.pp<180;
+ const names=xs=>xs.filter(Boolean).map(k=>drugs[k]?.[0]||'기타').join(' + ');
+ const take=(title,rx,desc,next,cov=['기존 치료 급여 이력 확인','신규 시작 기준을 기존 치료에 재적용하지 않음.','no'], style='ok')=>({plan:title,rx,desc,next,cov,reasons:[],acute:style==='warn',clinically:title,insurance:'unknown',suitable:style==='ok',pay:'기존 급여 및 변경되는 약제의 급여는 구분하여 평가.',keep:'',style});
+ const next='자가혈당 기록; 조절 후 2–3일 내 저혈당/혈당 확인, HbA1c 약 3개월.';
+ if(p.type!=='t2'||p.emergency||p.cat||p.acute)return take('급성 상태/별도 당뇨 유형','외래 자동 용량 변경 금지','DKA/HHS·인슐린 결핍·급성질환 우선 평가.','즉시 상태에 맞춰 평가.',undefined,'warn');
+ if(p.rawStage!==4){
+  const h=r.history||[], meds=names(h);
+  if(hasLow)return take('저혈당 원인 치료 및 감량 검토',h.includes('su')?'Glimepiride 감량/중단 검토':'현재 약제 및 식사량 재평가','혈당 저하 교정 후 원인 약제 확인. 저혈당 유발 약제가 없다면 다른 원인 평가.',next,undefined,'warn');
+  if(!r.confirmed)return null;
+  if(p.rawStage===5&&good&&!r.severe&&r.confirmed)return take('생활습관 유지','LSM 유지 · 약제 필요성 개별 평가','확진 T2DM에서는 심신장 보호 적응증 및 조기 약물치료 이득을 별도 평가.','HbA1c 3개월 재검.');
+  if(good&&!r.severe&&h.length&&h.every(Boolean))return take('현재 약제 유지',meds||'생활습관 및 현재 치료 유지','저혈당·부작용 없으면 증량 불필요. HF/CKD/ASCVD 약제 적응증은 별도 평가.','HbA1c 안정 시 6개월, 생활습관 교육.');
+  if(!r.severe&&a!==null&&a>=p.goal&&h.includes('met')&&p.metDose!==null&&p.metDose>0&&p.metDose<1000&&p.g!==null&&p.g>=45&&!p.metNo&&!p.dial&&p.liver==='normal'&&p.reviewed&&(p.rawStage===1||p.rawStage===2)){
+   const d=Math.min(1000,p.metDose+500);
+   return take('현재 Metformin 먼저 증량','Metformin XR '+p.metDose+' → '+d+' mg/day 저녁 식사와 함께','기존 '+meds+' 중 metformin만 조정. 위장관 내약성 확인 후 1–2주 간격으로 적정.','1–2주 내 내약성/혈당 확인, HbA1c 3개월.', ['기존 Metformin 용량 조정','제품별 허가 최대량 범위 내, 병용 급여 이력 별도.','no']);
+  }
+  if(p.rawStage===3&&!r.severe)return take('기존 복합요법 최적화',meds||'현재 성분과 용량 먼저 확인','3제 이상/GLP-1은 중복 계열 및 실제 용량·순응도 확인 후 변경. 임의로 4제 추가하지 않음.',next,undefined,'no');
+  return null;
+ }
+ const k=p.insKind, bu=p.basalUnits, mb=p.mixB, md=p.mixD, bol=[p.bolusB,p.bolusL,p.bolusD], prod=p.currentProduct==='degludec'?'Degludec':'Glargine U100', oral=[p.insOral,p.insOral2].filter(Boolean), current=k==='mix'?'혼합형 '+(mb??'?')+' / '+(md??'?')+'단위 아침·저녁':prod+' '+(bu??'?')+'단위/일'+(k==='mdi'?' + 식사 인슐린 '+bol.map(n=>n??'?').join('/')+'단위':'');
+ const valid=(k==='basal'||k==='mdi')&&bu!==null&&p.currentProduct!=='other'&&(k!=='mdi'||bol.every(n=>n!==null))||k==='mix'&&mb!==null&&md!==null;
+ const unsafe=p.g===null||p.g<30||p.dial||p.liver!=='normal'||p.hypo||!valid;
+ const out=(...args)=>{const x=take(...args);x.keep='현재: '+current+(oral.length?' + '+names(oral):'');return x;};
+ if(hasLow){
+  const reduce=n=>Math.max(1,Math.floor(n*.9));
+  let rx='저혈당을 교정하고 시간대·원인 약제 확인 후 해당 용량 감량';
+  if(valid&&!unsafe&&p.recentLow==='fast')rx=k==='mix'?'저녁 혼합형 '+md+' → '+reduce(md)+'단위 검토':prod+' '+bu+' → '+reduce(bu)+'단위/일 검토';
+  if(valid&&!unsafe&&p.recentLow==='meal'&&k==='mdi'&&['B','L','D'].includes(p.meal)){const n=bol['BLD'.indexOf(p.meal)];if(n>0)rx='해당 식사 인슐린 '+n+' → '+Math.max(0,Math.floor(n*.9))+'단위 검토';}
+  return out('저혈당 우선 · 증량 금지',rx,'원인 불명 저혈당에서 해당 인슐린 10–20% 감량 원칙. 식사량·SU 병용 여부 확인. 중증/반복 저혈당은 즉시 평가.',next,undefined,'warn');
+ }
+ if(!valid)return out('현재 인슐린 정보 필요','현재 주사 종류·각 단위 입력','기존 인슐린에 초회 10단위를 적용하지 않습니다.',next,undefined,'no');
+ if(p.insReason==='deficient')return out('인슐린 결핍 경로','현재 인슐린 유지·개별 조절','인슐린 결핍/DKA 병력은 경구약으로 단순 전환하지 않습니다.',next,undefined,'no');
+ if(unsafe||p.recentLow!=='none')return out('현재 용량 확인 후 조절','자동 증량/감량 보류','신기능·간기능·저혈당 여부가 확인되어야 용량 변경 가능합니다.',next,undefined,'no');
+ if(p.insReason==='temporary'&&good&&fastOK&&ppOK&&repeated&&p.g!==null&&p.g>=45&&!p.metNo&&!oral.includes('met')&&!p.dial&&p.reviewed){
+  return out('경구약 전환 단계 검토','Metformin XR 500 mg 저녁 QD 추가 후보 · 현재 인슐린 즉시 중단하지 않음','일시적 glucotoxicity 호전, 반복 혈당 목표 도달. 식사 인슐린부터 단계 감량을 검토하고, 기저 필요량을 추적해 감량하거나 중단 여부 결정. 인슐린 결핍 재평가.',next, ['경구약 전환 급여 확인','기존 인슐린·경구약 이력 및 전환 이유별 인정 조건 확인.','no']);
+ }
+ if(repeated&&p.f!==null&&p.f>130&&(!good||p.f>=180)&&k!=='mix'&&!(p.w!==null&&bu/p.w>=.5))return out('기저인슐린 증량',prod+' '+bu+' → '+(bu+2)+'단위 SC 하루 1회','반복 공복혈당 목표 초과, 저혈당 없음. 식사 용량은 우선 유지.',next);
+ if(repeated&&fastOK&&p.pp!==null&&p.pp>=180&&!good){
+  if(k==='basal'&&p.insPattern==='regular')return out('혼합형 BID 전환 또는 식사 인슐린 강화','현재 기저 유지 후 혼합형 2회 전환 용량 별도 설계','혼합형은 기존 인슐린 총량 기반 전환이며 신규 6+6 단위를 그대로 적용하지 않습니다.',next,undefined,'no');
+  if(k==='basal')return out('기저 유지 · 식사 치료 강화',prod+' '+bu+'단위 유지 + (GLP-1 RA 적합하지 않을 때) Aspart 4단위 또는 기저의 10%를 가장 높은 식사 직전 SC 1회 추가 검토','ADA: GLP-1 RA 기반 치료를 먼저 고려; 저녁 bolus 추가 시 기저 감량 필요성 평가. A1c <8%라면 기저 4단위/10% 감량 고려. 현재 SU 감량·중단 검토.',next,undefined,'no');
+  if(k==='mdi'&&['B','L','D'].includes(p.meal)){const n=bol['BLD'.indexOf(p.meal)];return out('해당 식사 인슐린 증량 검토','해당 식사 '+n+' → '+(n+1)+'단위 SC, 기저와 나머지 식사 용량 유지','같은 식사의 반복 PP2 목표 초과, 저혈당 없음. 다른 식사에는 적용하지 않음.',next);}
+ }
+ if(k==='mix'&&repeated&&!good&&(p.f>130||p.preDinner>130))return out('혼합형 용량 조절 검토','아침 투여량은 저녁 식전 혈당, 저녁 투여량은 다음날 공복혈당에 맞추어 조절','현재 혼합형 제품과 최근 최소 3회 혈당 확인 후 제품별 적정표 적용. 신환 용량 재적용 금지.',next,undefined,'no');
+ if(good&&fastOK&&ppOK)return out('현재 인슐린 유지','현재 '+current+' 유지','저혈당 없음. 일시적 고혈당으로 시작했다면 단계적 단순화 가능성 평가. 인슐린 결핍이면 중단 금지.','자가혈당 계속, HbA1c 3–6개월.');
+ return out('혈당패턴 추가 확인','현재 '+current+' 유지 후 조절 여부 재평가','단일 HbA1c만으로 기저/식사 용량을 증량하거나 중단하지 않습니다. 최근 3일 공복·식후 및 저혈당 기록 필요.',next,undefined,'no');
+}
+
 let lastReviewCandidate='';const f=E('dmForm');
 const opts=(values,first)=>'<option value="'+first[0]+'">'+first[1]+'</option>'+values.map(k=>'<option value="'+k+'">'+drugs[k][0]+' ('+drugs[k][1]+')</option>').join('');
-const oral=['met','lina','sita','dapa','empa','su','pio','other'];
+const oral=['met','lina','sita','dapa','empa','su','pio','glp','other'];
 E('dmMed1').innerHTML=opts(oral,['','선택 필요']);E('dmMed2').innerHTML=opts(oral,['','선택 필요']);
+for(const id of ['dmMed3','dmMed4','dmInsOral','dmInsOral2'])E(id).innerHTML=opts(oral,['','없음 / 미입력']);
 E('dmCandidate').innerHTML=opts([...oral.slice(0,-1),'glp','ins'],['auto','자동 후보 선택']);
 const val=id=>E(id).value, check=id=>E(id).checked;
 const num=id=>{const el=E(id);return el.value===''||!el.validity.valid||!Number.isFinite(el.valueAsNumber)?null:el.valueAsNumber};
@@ -166,14 +236,14 @@ function verdict(id,label,[headline,detail,style]){
  const box=E(id);box.className='verdict'+(style?' '+style:'');box.replaceChildren();
  for(const [tag,cls,txt] of [['span','label',label],['strong','headline',headline],['p','',detail]]){const n=document.createElement(tag);n.className=cls;n.textContent=txt;box.append(n);}
 }
-function read(){return {type:val('dmType'),dx:val('dmDx'),a:num('dmA1c'),f:num('dmFbs'),pp:num('dmPp'),o:num('dmOgtt'),r:num('dmRandom'),goal:Number(val('dmGoal')),sym:check('dmSymptoms'),cat:check('dmCatabolic'),emergency:check('dmEmergency'),unreliable:check('dmA1cUnreliable'),stage:Number(val('dmStage')),med1:val('dmMed1'),med2:val('dmMed2'),duration:check('dmDuration'),candidate:val('dmCandidate'),metNo:check('dmMetNo'),g:num('dmEgfr'),w:num('dmWeight'),dial:check('dmDialysis'),liver:val('dmLiver'),asc:check('dmAsc'),hf:check('dmHf'),ckd:check('dmCkd'),obesity:check('dmObesity'),hypo:check('dmHypo'),pancreas:check('dmPancreas'),acute:check('dmAcute'),reviewed:check('dmReviewed'),insProduct:val('dmInsProduct'),insExisting:val('dmInsExisting'),insReady:val('dmInsReady'),insException:val('dmInsException')}}
+function read(){return {type:val('dmType'),dx:val('dmDx'),a:num('dmA1c'),f:num('dmFbs'),pp:num('dmPp'),o:num('dmOgtt'),r:num('dmRandom'),goal:Number(val('dmGoal')),sym:check('dmSymptoms'),cat:check('dmCatabolic'),emergency:check('dmEmergency'),unreliable:check('dmA1cUnreliable'),mode:val('dmMode'),rawStage:val('dmMode')==='new'?0:Number(val('dmStage')),stage:val('dmMode')==='new'||val('dmStage')==='5'?0:Math.min(3,Number(val('dmStage'))),med1:val('dmMed1'),med2:val('dmMed2'),duration:check('dmDuration'),candidate:'auto',med3:val('dmMed3'),med4:val('dmMed4'),metDose:num('dmMetDose'),insPattern:val('dmInsPattern'),insKind:val('dmInsKind'),currentProduct:val('dmCurrentProduct'),basalUnits:num('dmBasalUnits'),bolusB:num('dmBolusB'),bolusL:num('dmBolusL'),bolusD:num('dmBolusD'),mixB:num('dmMixB'),mixD:num('dmMixD'),preDinner:num('dmPreDinner'),insOral:val('dmInsOral'),insOral2:val('dmInsOral2'),insReason:val('dmInsReason'),recentLow:val('dmRecentLow'),repeated:val('dmRepeated'),meal:val('dmMeal'),metNo:check('dmMetNo'),g:num('dmEgfr'),w:num('dmWeight'),dial:check('dmDialysis'),liver:val('dmLiver'),asc:check('dmAsc'),hf:check('dmHf'),ckd:check('dmCkd'),obesity:check('dmObesity'),hypo:check('dmHypo'),pancreas:check('dmPancreas'),acute:check('dmAcute'),reviewed:check('dmReviewed'),insProduct:val('dmInsProduct'),insExisting:val('dmInsExisting'),insReady:val('dmInsReady'),insException:val('dmInsException')}}
 function renderDm(){
- const p=read();E('dmPrevious').hidden=p.stage===0||p.stage===3;E('dmMed2Field').hidden=p.stage!==2;
- let r=evaluate(p);if(lastReviewCandidate&&r.candidate!==lastReviewCandidate){E('dmReviewed').checked=false;const c=document.getElementById('clinic-confirm-dmReviewed');if(c)c.value='';p.reviewed=false;r=evaluate(p);}lastReviewCandidate=r.candidate;const ins=r.candidate==='ins'&&p.type==='t2';E('dmInsFields').hidden=!ins;E('dmInsExistingField').hidden=p.stage!==3;E('dmReviewField').hidden=ins;E('dmSelected').textContent='검토 약제: '+(ins?(p.insProduct==='degludec'?'Degludec (트레시바)':'Glargine (란투스)'):(drugs[r.candidate]?.[0]||'미선택'));E('dmReviewText').textContent=(drugs[r.candidate]?.[0]||'검토 약제')+' 알레르기·병용 금기 확인 완료';const ip=ins?insulinPlan(p,r):null;if(ip){r.cov=ip.cov;r.clinical=[ip.acute?'응급/개별 치료 우선':ip.clinically,r.severe?'ADA: HbA1c >10%, 혈당 ≥300, 증상/이화 상태에서 고려.':'임상 적응증과 보험 인정 조건은 구분.',ip.acute?'warn':'no'];r.action=[ip.plan,ip.reasons.length?'확인할 항목: '+ip.reasons.join(' · '):'치료 후보와 급여 판정은 아래 기준 참조.',ip.acute?'warn':ip.suitable&&ip.insurance==='yes'?'ok':'no'];r.dose=ip.rx;r.insulin=ip.pay||'기저인슐린은 식사 인슐린이 아님. 공복 목표 도달 후 A1c 미달 시 식사 인슐린/GLP-1 별도 강화 검토.';r.combo=ip.keep;r.follow=ip.next;}const invalid=[...f.querySelectorAll('input[type=number]')].some(i=>!i.validity.valid);
+ const p=read();const follow=p.mode==='follow',oldIns=p.rawStage===4;E('dmFollowFields').hidden=!follow;E('dmPrevious').hidden=!follow||oldIns||p.stage===0;E('dmMed2Field').hidden=p.stage<2;E('dmMoreMeds').hidden=p.rawStage!==3;E('dmMetDoseField').hidden=![p.med1,p.med2,p.med3,p.med4].includes('met');E('dmCurrentIns').hidden=!oldIns;E('dmFollowPattern').hidden=!follow;E('dmBasalCurrent').hidden=!['basal','mdi'].includes(p.insKind);E('dmBolusCurrent').hidden=p.insKind!=='mdi';E('dmMixCurrent').hidden=p.insKind!=='mix';
+ let r=evaluate(p);if(lastReviewCandidate&&r.candidate!==lastReviewCandidate){E('dmReviewed').checked=false;const c=document.getElementById('clinic-confirm-dmReviewed');if(c)c.value='';p.reviewed=false;r=evaluate(p);}lastReviewCandidate=r.candidate;const ins=r.candidate==='ins'&&p.type==='t2';E('dmInsFields').hidden=!ins&&!oldIns;E('dmInsReady').closest('label').hidden=oldIns;E('dmInsException').closest('label').hidden=oldIns;E('dmInsExistingField').hidden=p.stage!==3;E('dmReviewField').hidden=ins&&!oldIns;E('dmSelected').hidden=oldIns;E('dmSelected').textContent='자동 추천 후보: '+(ins?(p.insProduct==='degludec'?'Degludec (트레시바)':'Glargine (란투스)'):(drugs[r.candidate]?.[0]||'미선택'));E('dmReviewText').textContent=oldIns?'현재 약제 및 Metformin 신규 고려 시 알레르기·병용금기 없음 확인':(drugs[r.candidate]?.[0]||'추천 약제')+' 알레르기·병용 금기 없음 확인';const ip=follow&&p.type==='t2'&&!p.emergency&&!p.cat&&!p.acute?existingPlan(p,r)||(!oldIns&&ins?newInsulinRoute(p,r,insulinPlan(p,r)):null):oldIns?existingPlan(p,r):ins?newInsulinRoute(p,r,insulinPlan(p,r)):null;if(ip){r.cov=ip.cov;r.clinical=[ip.acute?ip.plan:ip.clinically,oldIns?'현재 인슐린 용량과 혈당패턴 기반 재평가.':r.severe?'ADA: HbA1c >10%, 혈당 ≥300, 증상/이화 상태에서 고려.':'임상 적응증과 보험 인정 조건은 구분.',ip.acute?'warn':'no'];r.action=[ip.plan,ip.reasons.length?'확인할 항목: '+ip.reasons.join(' · '):'치료 후보와 급여 판정은 아래 기준 참조.',ip.acute?'warn':ip.suitable&&ip.insurance==='yes'?'ok':'no'];r.dose=ip.rx;r.insulin=ip.pay||'기저인슐린은 식사 인슐린이 아님. 공복 목표 도달 후 A1c 미달 시 식사 인슐린/GLP-1 별도 강화 검토.';r.combo=ip.keep;r.follow=ip.next;}const invalid=[...f.querySelectorAll('input[type=number]')].some(i=>!i.closest('[hidden]')&&!i.validity.valid);
  if(invalid){r.action=['입력값 오류','숫자 입력의 허용 범위를 확인하십시오.','warn'];r.dose='자동 용량 제안 보류';r.cov=['입력값 오류','검사 범위 확인 후 재평가','warn'];}
  verdict('dmCoverage','건강보험 급여 (HIRA 일반원칙)',r.cov);
  verdict('dmClinical','임상 치료 권고',r.clinical);
- verdict('dmAction','처방 상태',r.action);const plan=E('dmPlan');plan.replaceChildren();const add=(tag,text,style='')=>{let e=document.createElement(tag);e.textContent=text;if(style)e.style.cssText=style;plan.append(e);};if(invalid){add('strong','입력값 확인 후 처방 후보 표시');}else if(ip){add('p',ip.plan,'font-weight:700;color:#315d57;margin:0 0 6px');add('div',ip.rx,'font-size:1.3rem;font-weight:750;margin:6px 0');if(ip.desc)add('p',ip.desc,'margin:6px 0');if(ip.reasons.length)add('p','필요 확인: '+ip.reasons.join(' · '),'font-size:.9rem;color:#6d572e');if(ip.pay)add('p',ip.pay,'font-size:.9rem');add('p',ip.keep,'font-size:.9rem');}else {add('strong','검토 약제: '+(drugs[r.candidate]?.[0]||'미선택'),'font-size:1.15rem');if(r.action[2]==='ok')add('p',r.dose,'font-size:1.15rem;font-weight:700');else add('p',r.action[1],'font-size:.95rem');if(r.severe&&r.candidate!=='ins')add('p','현재 선택은 비인슐린 약제입니다. 인슐린 필요성 평가를 위해 약제 선택을 기저인슐린으로 변경하세요.');}
+ verdict('dmAction','처방 상태',r.action);const plan=E('dmPlan');plan.replaceChildren();const add=(tag,text,style='')=>{let e=document.createElement(tag);e.textContent=text;if(style)e.style.cssText=style;plan.append(e);};if(invalid){add('strong','입력값 확인 후 처방 후보 표시');}else if(ip){add('p',ip.plan,'font-weight:700;color:#315d57;margin:0 0 6px');add('div',ip.rx,'font-size:1.3rem;font-weight:750;margin:6px 0');if(ip.desc)add('p',ip.desc,'margin:6px 0');if(ip.reasons.length)add('p','필요 확인: '+ip.reasons.join(' · '),'font-size:.9rem;color:#6d572e');if(ip.pay)add('p',ip.pay,'font-size:.9rem');add('p',ip.keep,'font-size:.9rem');}else {add('strong','자동 추천: '+(drugs[r.candidate]?.[0]||'미선택'),'font-size:1.15rem');if(r.action[2]==='ok')add('p',r.dose,'font-size:1.15rem;font-weight:700');else add('p',r.action[1],'font-size:.95rem');}
  E('dmDxOut').textContent=r.diagnosis;E('dmGoalOut').textContent=p.type==='t2'?'< '+p.goal+'%':'개별화';
  E('dmDose').className='dose'+(r.action[2]==='ok'?'':r.action[2]==='warn'?' blocked':' neutral');E('dmDose').textContent=r.dose;
  E('dmCombo').textContent=r.combo;E('dmInsulin').textContent=r.insulin;E('dmComorbid').textContent=r.comorbid;E('dmFollow').textContent=r.follow;
@@ -183,7 +253,7 @@ function renderDm(){
 }
 f.addEventListener('input',renderDm);f.addEventListener('change',renderDm);f.addEventListener('submit',e=>e.preventDefault());f.addEventListener('reset',()=>queueMicrotask(renderDm));
 E('dmCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(E('dmEmr').value);E('dmCopyStatus').textContent='복사 완료';}catch(e){E('dmEmr').focus();E('dmEmr').select();E('dmCopyStatus').textContent='선택 완료. Ctrl/Cmd+C로 복사하세요.'}});
-if(window.ClinicInputUX)window.ClinicInputUX.register('dmPage',{form:'dmForm',result:'dmResults',verdicts:{coverage:'dmCoverage',clinical:'dmClinical',safety:'dmAction'},confirm:['dmDuration','dmReviewed'],risk:['dmEmergency','dmCatabolic','dmA1cUnreliable','dmMetNo','dmDialysis','dmHypo','dmPancreas','dmAcute'],build(t){const p=read(),r=evaluate(p);if(p.type!=='t2'||p.emergency||r.low)return;const req=t.require;if(!r.confirmed){req(['dmA1c','dmFbs','dmOgtt','dmRandom'],'진단 확인에 해당하는 검사 또는 확진 이력 필요','clinical','conditional',false);return;}if([1,2].includes(p.stage)){req('dmMed1','현재 복용 약제','coverage');if(p.stage===2)req('dmMed2','현재 두 번째 약제','coverage');}
+if(window.ClinicInputUX)window.ClinicInputUX.register('dmPage',{form:'dmForm',result:'dmResults',verdicts:{coverage:'dmCoverage',clinical:'dmClinical',safety:'dmAction'},confirm:['dmDuration','dmReviewed'],risk:['dmEmergency','dmCatabolic','dmA1cUnreliable','dmMetNo','dmDialysis','dmHypo','dmPancreas','dmAcute'],build(t){const p=read(),r=evaluate(p);if(p.type!=='t2'||p.emergency||r.low)return;if(p.rawStage===4){t.require('dmInsKind','현재 인슐린 방식','clinical');t.require('dmEgfr','저혈당 위험 평가','safety');t.require('dmLiver','간기능','safety');t.require('dmRecentLow','최근 저혈당 여부','safety');if(['basal','mdi'].includes(p.insKind))t.require('dmBasalUnits','현재 기저 단위','clinical');if(p.insKind==='mdi')for(const id of ['dmBolusB','dmBolusL','dmBolusD'])t.require(id,'현재 식사별 단위','clinical');if(p.insKind==='mix')for(const id of ['dmMixB','dmMixD'])t.require(id,'현재 혼합형 단위','clinical');return;}if(p.mode==='follow'&&existingPlan(p,r))return;const req=t.require;if(!r.confirmed){req(['dmA1c','dmFbs','dmOgtt','dmRandom'],'진단 확인에 해당하는 검사 또는 확진 이력 필요','clinical','conditional',false);return;}if([1,2].includes(p.stage)){req('dmMed1','현재 복용 약제','coverage');if(p.stage===2)req('dmMed2','현재 두 번째 약제','coverage');}
 if(r.candidate==='ins'){if(!p.unreliable&&p.a===null&&p.insException==='none')req('dmA1c','인슐린 일반 급여 평가','coverage');if(p.stage===3)req('dmInsExisting','기존 인슐린/주사제 여부','safety');req('dmInsReady','외래 시작 가능 여부','safety');req('dmEgfr','저혈당 위험과 신기능','safety');req('dmLiver','저혈당 위험 및 간기능','safety');}else if(r.action[2]==='warn'||r.action[2]==='ok'){req('dmEgfr','약제별 신기능/용량','safety');req('dmLiver','간기능','safety');req('dmReviewed',(drugs[r.candidate]?.[0]||'검토 약제')+' 알레르기/병용금기','safety', 'conditional',p.reviewed);if([1,2].includes(p.stage)&&r.candidate!=='glp')req('dmDuration','경구 치료기간','coverage');}}});
 renderDm();
 })();
