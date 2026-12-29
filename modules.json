@@ -19,6 +19,12 @@
       "label": "HF · 심부전",
       "description": "심부전",
       "version": "1"
+    },
+    {
+      "id": "oncology",
+      "label": "Oncology · 췌담도암",
+      "description": "췌담도암 항암",
+      "version": "1"
     }
   ]
 }
