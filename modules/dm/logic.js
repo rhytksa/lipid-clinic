@@ -125,7 +125,7 @@ function renderDm(){
  if(invalid){r.action=['입력값 오류','숫자 입력의 허용 범위를 확인하십시오.','warn'];r.dose='자동 용량 제안 보류';r.cov=['입력값 오류','검사 범위 확인 후 재평가','warn'];}
  verdict('dmCoverage','건강보험 급여 (HIRA 일반원칙)',r.cov);
  verdict('dmClinical','임상 치료 권고',r.clinical);
- verdict('dmAction','지금 어떻게 할까요?',r.action);
+ verdict('dmAction','오늘의 치료 계획',r.action[2]==='ok'?[r.dose,r.action[1],r.action[2]]:r.action);
  E('dmDxOut').textContent=r.diagnosis;E('dmGoalOut').textContent=p.type==='t2'?'< '+p.goal+'%':'개별화';
  E('dmDose').className='dose'+(r.action[2]==='ok'?'':r.action[2]==='warn'?' blocked':' neutral');E('dmDose').textContent=r.dose;
  E('dmCombo').textContent=r.combo;E('dmInsulin').textContent=r.insulin;E('dmComorbid').textContent=r.comorbid;E('dmFollow').textContent=r.follow;

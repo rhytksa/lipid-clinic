@@ -20,12 +20,12 @@ detail.push("Apixaban: "+(cr<30||reduce>=2?"2.5 mg BID":"5 mg BID")+" (3조건 �
 detail.push("Rivaroxaban: "+(cr<50?"15":"20")+" mg QD 식사와 함께; CrCl 15–29 주의.");
 if(v("pgp"))detail.push("Edoxaban: "+(cr<=50||wt<=60||v("pgp")==="yes"?"30":"60")+" mg QD 일반 기준; 고령 고출혈위험 15 mg 특수 허가/높은 CrCl 별도 확인.");
 detail.push(cr<30?"Dabigatran: CrCl <30 사용 금기.":"Dabigatran: 일반 150 mg BID; 고령·CrCl 30–49·출혈위험·병용약에 따른 110 mg BID 적용 여부 확인.");
-if(v("review")==="yes"&&v("acute")==="no"&&v("special")==="no"&&v("med")&&v("pgp")){action="NVAF 용량 참고 · 개별 약제 선택/전환 확인";at="ok";}
+if(v("review")==="yes"&&v("acute")==="no"&&v("special")==="no"&&v("med")&&v("pgp")){action=va>=2?"항응고 시작/유지 권고: 아래 신기능별 DOAC 중 하나":"항응고 개별 고려: 아래 신기능별 DOAC 중 하나";at="ok";}
 }
 }}
 if(v("special")==="yes"){action="특수 고위험 AF · 전문 평가 필요";at="warn";}
 const hr=n("hr"),ef=n("ef");
-if(hr!==null)detail.push("HR "+hr+": 안정기 심박수 조절, 증상·혈압 평가; BB/digoxin 고려, diltiazem/verapamil은 LVEF >40%에서만 고려."+(ef!==null&&ef<=40?" 현재 EF에서는 non-DHP CCB 회피.":""));
+if(hr!==null)detail.push("HR "+hr+": "+(hr>110?"안정기 빈맥: 심박수 조절 필요, 혈압·LVEF에 맞춰 BB/digoxin 등 조정.":"안정기 심박수 목표 <110에 해당 가능; 증상 지속 시 개별 조정.")+" diltiazem/verapamil은 LVEF >40%에서만 고려."+(ef!==null&&ef<=40?" 현재 EF에서는 non-DHP CCB 회피.":""));
 detail.push("항혈소판은 항응고 대체 아님. CBC/CrCl/간기능·출혈위험 및 병용약 추적, 고령/신기능 저하에서 더 자주. 심율동전환·절제술 항응고 기간 및 리듬 조절 전문 평가.");
 return {clinical,coverage,action,ct,bt,at,detail};
 };
@@ -43,7 +43,7 @@ ClinicModule.register(id,function(){
   if(missing.length&&result.at==='ok'){result.action='필수/조건부 입력 확인 후 처방 검토';result.at='no';}
   verdict('Coverage','건강보험 급여 (대상 조건)',result.coverage,result.bt);
   verdict('Clinical','임상 치료 권고',result.clinical,result.ct);
-  verdict('Action','처방 안전성 / 다음 단계',result.action,result.at);
+  verdict('Action','오늘의 치료 계획 / 안전성',result.action,result.at);
   out('Details').replaceChildren(...result.detail.map(t=>make('li','',t)));
   const vals=fields.filter(k=>v(k)!==''&&!q(k).closest('label').hidden).map(k=>{const e=q(k);return e.closest('label').childNodes[0].textContent.trim()+': '+(e.tagName==='SELECT'?e.selectedOptions[0].textContent:e.value);});
   out('Emr').value=['[심방세동 진료 참고 — 자동 산출, 직접 검증 필요]',...vals,'급여: '+result.coverage,'임상: '+result.clinical,'안전성: '+result.action,...result.detail,...(missing.length||bad.length?['입력 미완료/오류 있음']:[])].join('\n');

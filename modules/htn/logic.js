@@ -22,15 +22,15 @@ else if(s!==null&&d!==null&&v("site")){
  if((high||v("med")!=="none")&&uncontrolled){for(const x of ["albumin","egfr","k","na","review"])need(x,"약제 선택·증량 전 확인","safety","conditional");
  if(g!==null&&k!==null&&na!==null&&v("review")==="yes"&&v("acute")==="no"&&v("special")==="no"&&v("albumin")){
  if(k>=5||k<3||na<130||g<30){action="전해질/신기능 이상 · 개별 조정";at="warn";}
- else {action="약제 후보 검토 가능 (최종 처방 별도)";at="ok";}
+ else {action="혈압 조절을 위해 아래 약제 시작/추가 계획 적용";at="ok";}
  } 
  const m=v("med");
- if(m==="none")detail.push("초치료 후보: ACEi 또는 ARB, DHP CCB, thiazide(-like). 2기 또는 목표보다 크게 높으면 2제 초기 병합 고려.");
- if(m==="r")detail.push("RAASi + DHP CCB 또는 thiazide(-like) 추가 고려.");
- if(m==="c")detail.push("CCB + ACEi/ARB 또는 이뇨제 추가 고려.");
- if(m==="d")detail.push("이뇨제 + ACEi/ARB 또는 CCB 추가 고려.");
- if(["rc","rd","cd"].includes(m))detail.push("내약 가능한 기존 용량과 순응도 확인 후 빠진 계열을 추가하는 3제 검토.");
- if(m==="rcd")detail.push("저항성 고혈압 평가: 가정혈압, 순응도, 이차성 원인, 과량 염분·NSAID. MRA는 eGFR/K 확인 후 전문 검토.");
+ if(m==="none"){const dual=v("site")==="clinic"&&(s>=160||d>=100);if(v("risk")==="low"&&!dual){detail.unshift("오늘: 생활요법 시행 및 반복 혈압 확인. 약물 시작을 결정했다면 "+(v("albumin")==="yes"?"ARB 우선":"ARB 또는 DHP CCB 단독")+"부터 저용량으로 시작.");}else detail.unshift("오늘: "+(dual?"ARB + DHP CCB 초기 2제 권고 검토.":"ARB 또는 DHP CCB 시작; 목표 차이가 크면 초기 2제.")+" 알부민뇨 CKD면 ARB 우선. 안전성 입력 확인 후 처방.");}
+ if(m==="r")detail.unshift("RAASi + DHP CCB 또는 thiazide(-like) 추가 고려.");
+ if(m==="c")detail.unshift("CCB + ACEi/ARB 또는 이뇨제 추가 고려.");
+ if(m==="d")detail.unshift("이뇨제 + ACEi/ARB 또는 CCB 추가 고려.");
+ if(["rc","rd","cd"].includes(m))detail.unshift("내약 가능한 기존 용량과 순응도 확인 후 빠진 계열을 추가하는 3제 검토.");
+ if(m==="rcd")detail.unshift("저항성 고혈압 평가: 가정혈압, 순응도, 이차성 원인, 과량 염분·NSAID. MRA는 eGFR/K 확인 후 전문 검토.");
  if(v("albumin")==="yes")detail.push("알부민뇨 동반 CKD: ACEi/ARB 우선 고려; 두 계열 병용 금지.");
  }
  }}
@@ -49,7 +49,7 @@ ClinicModule.register(id,function(){
   if(bad.length){result.action='입력 오류 확인 · 처방 검토 보류';result.at='warn';if(result.bt==='ok'){result.coverage='입력 오류 확인 후 급여 평가';result.bt='no';}}
   verdict('Coverage','건강보험 급여 (대상 조건)',result.coverage,result.bt);
   verdict('Clinical','임상 치료 권고',result.clinical,result.ct);
-  verdict('Action','처방 안전성 / 다음 단계',result.action,result.at);
+  verdict('Action','오늘의 치료 계획 / 안전성',result.action,result.at);
   out('Details').replaceChildren(...result.detail.map(t=>make('li','',t)));
   const vals=fields.filter(k=>v(k)!=='').map(k=>{const e=q(k);return e.closest('label').childNodes[0].textContent.trim()+': '+(e.tagName==='SELECT'?e.selectedOptions[0].textContent:e.value);});
   out('Emr').value=['[고혈압 진료 참고 — 자동 산출, 직접 검증 필요]',...vals,'급여: '+result.coverage,'임상: '+result.clinical,'안전성: '+result.action,...result.detail,...(missing.length||bad.length?['입력 미완료/오류 있음']:[])].join('\n');

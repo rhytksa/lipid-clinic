@@ -6,19 +6,19 @@
       "id": "lipid",
       "label": "Lipid · 이상지질혈증",
       "description": "이상지질혈증",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "dm",
       "label": "DM · 당뇨병",
       "description": "당뇨병",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "hf",
       "label": "HF · 심부전",
       "description": "심부전",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "oncology",
@@ -30,85 +30,85 @@
       "id": "htn",
       "label": "HTN · 고혈압",
       "description": "고혈압",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "hbv",
       "label": "HBV · B형간염",
       "description": "B형간염",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "hcv",
       "label": "HCV · C형간염",
       "description": "C형간염",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "ckd",
       "label": "CKD · 만성콩팥병",
       "description": "만성콩팥병",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "af",
       "label": "AF · 심방세동",
       "description": "심방세동",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "copd",
       "label": "COPD/Asthma · 호흡기",
       "description": "COPD / 천식",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "vte",
       "label": "VTE · DVT/PE",
       "description": "정맥혈전색전증",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "gout",
       "label": "Gout · 통풍",
       "description": "통풍",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "thyroid",
       "label": "Thyroid · 갑상선",
       "description": "갑상선",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "anemia",
       "label": "Anemia · 빈혈",
       "description": "빈혈",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "electrolyte",
       "label": "Electrolyte · 전해질",
       "description": "전해질",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "pancreatitis",
       "label": "Pancreatitis · 췌장염",
       "description": "급성 췌장염",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "pain",
       "label": "Pain · 진통제",
       "description": "통증 / 진통제",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "steroid",
       "label": "Steroid · 감량/예방",
       "description": "스테로이드",
-      "version": "1"
+      "version": "2"
     }
   ]
 }

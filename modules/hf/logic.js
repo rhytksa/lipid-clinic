@@ -140,7 +140,7 @@ function render(){
  const p=read(),r=assessHF(p);
  const status=r.arCov[2]==='ok'||r.sgCov[2]==='ok'?'ok':'no';
  verdict('hfCov','건강보험 급여 (신규 HF 기준)',[status==='ok'?'일부 약제 급여 조건 충족':'급여 조건 확인 필요','ARNI: '+r.arCov[0]+' / SGLT2i: '+r.sgCov[0]+'. 아래 약제별 근거 확인.',status]);
- verdict('hfClinical','임상 치료 권고',r.clinical);verdict('hfAction','지금 어떻게 할까요?',r.action);
+ verdict('hfClinical','임상 치료 권고',r.clinical);verdict('hfAction','오늘의 치료 계획 (아래 약제별 시작·유지·증량)',r.action);
  E('hfClass').textContent=r.classic;E('hfEsc').textContent=r.esc;
  const box=E('hfPillars');box.replaceChildren();
  for(const row of r.rows){

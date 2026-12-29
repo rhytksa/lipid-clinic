@@ -89,7 +89,7 @@ function render(){
  const coverageDetail='치료 전 LDL-C '+p.ldl+' mg/dL '+(r.coverage?'≥':'<')+' '+r.threshold+' mg/dL ('+r.coverageReason+'). '+(r.coverage?'허가사항 및 개별 급여 조건 충족 시 급여 처방 가능.':'이 일반원칙의 초회 기준에는 해당하지 않음. 기존 급여 이력 및 개별 약제 기준 확인.');
  verdict('coverage','건강보험 급여 (초회 LDL 수치 기준)',coverageTitle,coverageDetail,r.coverage?'ok':'warn');
  verdict('clinical','임상 치료 권고',r.clinicalTitle,r.clinical,r.clinicalStatus==='recommend'?'ok':'no');
- verdict('action','지금 어떻게 할까요?',r.actionTitle,r.actionText,r.actionClass,r.needs&&r.actionClass!=='ok');
+ verdict('action','오늘의 치료 계획',r.actionTitle+(r.actionClass==='ok'?' · '+r.dose:''),r.actionText,r.actionClass,r.needs&&r.actionClass!=='ok');
  $('goalNote').textContent=r.goalNote;
  $('dose').className='dose'+(r.doseState?' '+r.doseState:'');
  $('dose').replaceChildren();const strong=document.createElement('strong');strong.textContent=r.dose;$('dose').append(strong);

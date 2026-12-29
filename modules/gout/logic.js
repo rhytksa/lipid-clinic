@@ -7,7 +7,7 @@ const strong=v('tophus')==='yes'||att!==null&&att>=2,conditional=att===1&&(eg!==
 if(strong||conditional||v('ult')==='none'){req('hla','Allopurinol 신규 고려 시 HLA','safety','conditional');req('cv','Febuxostat 고려 시 CV 병력','safety','conditional');}
 if(v('hla')==='pos')detail.push('HLA-B*58:01 양성: allopurinol 회피.');else if(v('hla')==='neg')detail.push('Allopurinol: 저용량 시작(통상 ≤100 mg/day, CKD에서는 더 낮게), 요산을 보며 증량.');else detail.push('한국인에서 allopurinol 시작 전 HLA-B*58:01 검사 고려.');
 if(v('cv')==='yes')detail.push('Febuxostat 심혈관 위험 및 대체약 검토.');
-detail.push('ULT 도입 시 발작 예방 항염증 치료 3–6개월 이상 고려. 요산·신장·간기능 추적.');if(v('review')==='yes'&&v('risk')==='no'&&eg!==null&&v('sepsis')==='no')action='환자별 금기 및 제품 허가 확인 후 치료 검토';}
+detail.push('ULT 도입 시 발작 예방 항염증 치료 3–6개월 이상 고려. 요산·신장·간기능 추적.');if(v('review')==='yes'&&v('risk')==='no'&&eg!==null&&v('sepsis')==='no'){const ult=v('ult');action=v('flare')==='yes'?'급성 발작 항염 치료 + 기존 ULT 유지':ult!=='none'&&ult?'기존 ULT '+(ua!==null&&ua>=6?'목표까지 증량 검토':'유지'):strong||conditional?'ULT 시작 '+(v('hla')==='neg'?'Allopurinol 저용량':v('hla')==='pos'?'Allopurinol 금지, 대체약 선택':'HLA 검사 후 약제 선택'):'현재는 ULT routine 시작하지 않음';if(v('flare')==='yes'&&eg>=60)detail.unshift('급성 발작: 저용량 colchicine 또는 단일 NSAID/경구 steroid 중 하나; 신기능·상호작용과 위장/심혈관 위험 확인. 감염 의심 시 먼저 관절천자.');if((strong||conditional)&&ult==='none'&&v('hla')==='neg')detail.unshift('ULT 시작: allopurinol '+(eg<60?'50 mg/day 등 신기능에 맞춘 저용량':'100 mg/day 이하')+'부터 시작, 요산 목표 <6 mg/dL까지 적정. 발작 예방 병행.');}}
 return {clinical,coverage,action,ct,bt,at,detail};};
 ClinicModule.register(id,function(){
  const page=document.getElementById(id+'Page'),form=document.getElementById(id+'Form'),q=k=>document.getElementById(id+'-'+k),out=k=>document.getElementById(id+k);
@@ -22,7 +22,7 @@ ClinicModule.register(id,function(){
   if(missing.length&&result.at==='ok'){result.action='필수/조건부 입력 확인 후 처방 검토';result.at='no';}
   verdict('Coverage','건강보험 급여 (대상 조건)',result.coverage,result.bt);
   verdict('Clinical','임상 치료 권고',result.clinical,result.ct);
-  verdict('Action','처방 안전성 / 다음 단계',result.action,result.at);
+  verdict('Action','오늘의 치료 계획 / 안전성',result.action,result.at);
   out('Details').replaceChildren(...result.detail.map(t=>make('li','',t)));
   const vals=fields.filter(k=>v(k)!==''&&!q(k).closest('label').hidden).map(k=>{const e=q(k);return e.closest('label').childNodes[0].textContent.trim()+': '+(e.tagName==='SELECT'?e.selectedOptions[0].textContent:e.value);});
   out('Emr').value=['[통풍 진료 참고 — 자동 산출, 직접 검증 필요]',...vals,'급여: '+result.coverage,'임상: '+result.clinical,'안전성: '+result.action,...result.detail,...(missing.length||bad.length?['입력 미완료/오류 있음']:[])].join('\n');

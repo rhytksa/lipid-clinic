@@ -167,13 +167,13 @@ function decorate(page,config){
   l.classList.toggle('clinic-ux-invalid',!!error);
   if(target){if(error||missing)target.setAttribute('aria-invalid','true');else target.removeAttribute('aria-invalid');}
  }
- let summary=grid.previousElementSibling;
- if(!summary?.classList.contains('clinic-ux-summary')){summary=el('div',owned+' clinic-ux-summary');grid.before(summary);}
+ const actionBox=config.verdicts.safety&&page.querySelector('#'+config.verdicts.safety);if(actionBox&&actionBox.parentElement===grid&&grid.firstElementChild!==actionBox)grid.prepend(actionBox);
+ let summary=grid.nextElementSibling;
+ if(!summary?.classList.contains('clinic-ux-summary')){summary=grid.previousElementSibling?.classList.contains('clinic-ux-summary')?grid.previousElementSibling:el('div',owned+' clinic-ux-summary');grid.after(summary);}
  const pending=t.groups.filter(g=>!g.done),done=t.groups.length-pending.length;
  const key=JSON.stringify([done,t.groups.length,pending.map(g=>[g.scope,g.why,g.fields.map(x=>[x.id,name(x)])]),invalid.map(g=>[g.x.id,g.why]),t.negative.map(g=>g.x.id)]);
  if(summary.dataset.key!==key){
-  summary.dataset.key=key;summary.replaceChildren(el('h3','','입력 완료 현황'),el('p','clinic-ux-status',t.groups.length?'확인 '+done+' / '+t.groups.length+' 항목 · 누락 '+pending.length+' · 입력 오류 '+invalid.length:'현재 경로에서 추가 필수 입력 없음 · 입력 오류 '+invalid.length));
-  summary.append(el('p','clinic-ux-caption','필수 입력 완료는 급여 충족 또는 처방 가능을 뜻하지 않습니다. 항목을 누르면 입력 위치로 이동합니다.'));
+  summary.dataset.key=key;summary.replaceChildren(el('h3','',pending.length||invalid.length?'추가 입력 필요':'입력 확인 완료'),el('p','clinic-ux-status',pending.length||invalid.length?'누락 '+pending.length+' · 입력 오류 '+invalid.length:'현재 경로의 필수 입력 확인 완료'));if(pending.length||invalid.length)summary.append(el('p','clinic-ux-caption','아래 항목을 누르면 입력 위치로 이동합니다. 입력 미완료는 급여 미충족과 다릅니다.'));
   for(const [scope,label] of Object.entries(scopes)){
    const group=pending.filter(g=>g.scope===scope);if(!group.length)continue;
    summary.append(el('strong','clinic-ux-group',label));

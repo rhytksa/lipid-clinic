@@ -9,7 +9,7 @@ else if(t>6.8&&f<=h){req('repeat','TSH 상승 지속 확인','clinical','conditi
 else if(t<tl&&f<=h){clinical='무증상 항진증 가능 · T3/재검 및 원인 확인';}
 else if(f>h){clinical='불일치 검사: 간섭/중추성 원인 확인';}
 else clinical='한국 성인 TSH 기준 및 입력 fT4 범위 내';
-if(v('med')&&v('med')!=='none')detail.push('치료 중 검사: 신규 진단 기준을 그대로 적용하지 말고 기존 용량·순응도·검사시점 검토.');if(v('review')==='yes'&&v('special')==='no'&&v('urgent')==='no'&&l<h)action='원인·동반질환 확인 후 치료/추적 결정';}
+if(v('med')&&v('med')!=='none')detail.push('치료 중 검사: 신규 진단 기준을 그대로 적용하지 말고 기존 용량·순응도·검사시점 검토.');if(v('review')==='yes'&&v('special')==='no'&&v('urgent')==='no'&&l<h)action=clinical.includes('현성 일차성')?'Levothyroxine 시작 또는 기존 용량 조정 · 6–8주 TSH':clinical.includes('현성 갑상선기능항진')?'TRAb/T3로 원인 감별, Graves 확인 시 항갑상선제; 증상 조절 고려':clinical.includes('TSH >10')&&v('repeat')==='yes'?'지속 TSH >10: levothyroxine 시작 고려':clinical.includes('무증상')?'지금은 재검/원인 확인, 일률적 신규 처방하지 않음':clinical.includes('범위 내')?'일반적으로 신규 갑상선 약제 불필요':clinical.includes('중추성')?'부신기능 및 뇌하수체 평가 먼저':'검사 불일치 확인 후 치료';}
 return {clinical,coverage,action,ct,bt,at,detail};};
 ClinicModule.register(id,function(){
  const page=document.getElementById(id+'Page'),form=document.getElementById(id+'Form'),q=k=>document.getElementById(id+'-'+k),out=k=>document.getElementById(id+k);
@@ -24,7 +24,7 @@ ClinicModule.register(id,function(){
   if(missing.length&&result.at==='ok'){result.action='필수/조건부 입력 확인 후 처방 검토';result.at='no';}
   verdict('Coverage','건강보험 급여 (대상 조건)',result.coverage,result.bt);
   verdict('Clinical','임상 치료 권고',result.clinical,result.ct);
-  verdict('Action','처방 안전성 / 다음 단계',result.action,result.at);
+  verdict('Action','오늘의 치료 계획 / 안전성',result.action,result.at);
   out('Details').replaceChildren(...result.detail.map(t=>make('li','',t)));
   const vals=fields.filter(k=>v(k)!==''&&!q(k).closest('label').hidden).map(k=>{const e=q(k);return e.closest('label').childNodes[0].textContent.trim()+': '+(e.tagName==='SELECT'?e.selectedOptions[0].textContent:e.value);});
   out('Emr').value=['[갑상선 진료 참고 — 자동 산출, 직접 검증 필요]',...vals,'급여: '+result.coverage,'임상: '+result.clinical,'안전성: '+result.action,...result.detail,...(missing.length||bad.length?['입력 미완료/오류 있음']:[])].join('\n');

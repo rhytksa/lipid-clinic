@@ -2,7 +2,7 @@
 const evaluate=function copd(v,n,need){
 let clinical="판정 대기",coverage="확인 필요",action="처방 검토 보류",ct="no",bt="no",at="no",detail=[];
 for(const x of ["dx","confirm","acute"])need(x,"질환·급성 악화 여부","clinical","required");
-if(v("acute")==="yes"){clinical="급성 악화 평가 우선";action="산소화·호흡부전·감염/심부전 등 감별 및 신속 평가";ct=at="warn";detail.push("급성 COPD에서 SABA±SAMA, 산소 목표 통상 88–92%와 ABG, 전신 스테로이드/항생제 적응증·NIV 평가. 급성 천식은 전용 악화 경로.");return {clinical,coverage,action,ct,bt,at,detail};}
+if(v("acute")==="yes"){clinical="급성 악화 평가 우선";action="산소화·호흡부전·감염/심부전 등 감별 및 신속 평가";ct=at="warn";if(v("dx")==="copd")detail.unshift("급성 COPD: SABA ± SAMA 반복 흡입, 저산소 시 O₂ 목표 88–92%, ABG. 중등도/중증 악화는 prednisone 40 mg/day 5일 고려, 화농성 객담/감염 또는 환기 필요 시 항생제 5일 평가; 급성 호흡성 산증은 NIV 고려.");else if(["asthma","both"].includes(v("dx")))detail.unshift("급성 천식: SABA 반복 흡입, 산소 필요 시 목표 92–95%, 중증/반응 불충분 시 prednisolone 40–50 mg/day 5–7일. 심한 악화 ipratropium 추가, 항생제 routine 투여하지 않음. 1시간 후 반응 재평가.");else detail.push("COPD 또는 천식 선택 후 급성 치료 경로 확인.");return {clinical,coverage,action,ct,bt,at,detail};}
 if(v("confirm")!=="yes")return {clinical,coverage,action,ct,bt,at,detail};
 const dx=v("dx");
 if(dx==="copd"){
@@ -37,7 +37,7 @@ if(ctrl==="part"||ctrl==="poor")detail.push(step==="s1"?"흡입법/순응도 확
 detail.push("SABA 단독 또는 LABA 단독 피함. MART는 허가된 ICS-formoterol 제형만; 다른 ICS-LABA와 병용 reliever로 사용하지 않음.");
 coverage="천식/동반 COPD 개별 제품 급여 확인 필요";
 }
-if(v("review")==="yes"&&v("acute")==="no"&&clinical!=="판정 대기"){action="흡입기별 허가·용량·급여 확인 후 치료 후보 검토";at="ok";}
+if(v("review")==="yes"&&v("acute")==="no"&&clinical!=="판정 대기"){action="오늘 흡입 치료: "+(detail.find(t=>/초치료:|GINA Track|MART|안정 조절|장기 기관지|삼제/.test(t))||"현 치료 상태와 악화 원인에 따른 아래 계획");at="ok";}
 detail.push("금연·예방접종·흡입기 교육·폐재활/활동·악화 대처계획, 시작/변경 후 증상 및 폐기능 추적.");
 return {clinical,coverage,action,ct,bt,at,detail};
 };
@@ -55,7 +55,7 @@ ClinicModule.register(id,function(){
   if(missing.length&&result.at==='ok'){result.action='필수/조건부 입력 확인 후 처방 검토';result.at='no';}
   verdict('Coverage','건강보험 급여 (대상 조건)',result.coverage,result.bt);
   verdict('Clinical','임상 치료 권고',result.clinical,result.ct);
-  verdict('Action','처방 안전성 / 다음 단계',result.action,result.at);
+  verdict('Action','오늘의 치료 계획 / 안전성',result.action,result.at);
   out('Details').replaceChildren(...result.detail.map(t=>make('li','',t)));
   const vals=fields.filter(k=>v(k)!==''&&!q(k).closest('label').hidden).map(k=>{const e=q(k);return e.closest('label').childNodes[0].textContent.trim()+': '+(e.tagName==='SELECT'?e.selectedOptions[0].textContent:e.value);});
   out('Emr').value=['[COPD / 천식 진료 참고 — 자동 산출, 직접 검증 필요]',...vals,'급여: '+result.coverage,'임상: '+result.clinical,'안전성: '+result.action,...result.detail,...(missing.length||bad.length?['입력 미완료/오류 있음']:[])].join('\n');
