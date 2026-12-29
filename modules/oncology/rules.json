@@ -780,10 +780,10 @@
       ]
     },
     "p-ffx": {
-      "label": "eviQ 1512 · metastatic FOLFIRINOX",
-      "url": "https://www.eviq.org.au/medical-oncology/upper-gastrointestinal/pancreas-and-biliary/1512-pancreas-metastatic-folfirinox-modified-fl",
+      "label": "Original FOLFIRINOX · PRODIGE 4/ACCORD 11",
+      "url": "https://doi.org/10.1056/NEJMoa1011923",
       "cycle": "14일 · 반응/독성에 따라",
-      "note": "전이성 eviQ 변형 (irinotecan 180, LV 50 mg 고정, bolus 포함); 선행/보조와 혼용 금지.",
+      "note": "Original: irinotecan 180 mg/m², leucovorin 400 mg/m², 5-FU bolus 포함. 선행/보조 mFOLFIRINOX 및 eviQ 고정 LV 변형과 구분.",
       "drugs": [
         {
           "name": "Oxaliplatin",
@@ -803,10 +803,10 @@
         },
         {
           "name": "Leucovorin",
-          "amount": 50,
-          "unit": "mg",
+          "amount": 400,
+          "unit": "mg/m²",
           "day": "D1",
-          "route": "IV bolus",
+          "route": "IV infusion",
           "reduce": false
         },
         {
