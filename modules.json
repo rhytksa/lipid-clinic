@@ -66,7 +66,7 @@
       "id": "vte",
       "label": "VTE · DVT/PE",
       "description": "정맥혈전색전증",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "gout",
@@ -102,7 +102,7 @@
       "id": "pain",
       "label": "Pain · 진통제",
       "description": "통증 / 진통제",
-      "version": "3"
+      "version": "4"
     },
     {
       "id": "steroid",
