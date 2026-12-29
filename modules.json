@@ -25,6 +25,24 @@
       "label": "Oncology · 췌담도암",
       "description": "췌담도암 항암",
       "version": "5"
+    },
+    {
+      "id": "htn",
+      "label": "HTN · 고혈압",
+      "description": "고혈압",
+      "version": "1"
+    },
+    {
+      "id": "hbv",
+      "label": "HBV · B형간염",
+      "description": "B형간염",
+      "version": "1"
+    },
+    {
+      "id": "hcv",
+      "label": "HCV · C형간염",
+      "description": "C형간염",
+      "version": "1"
     }
   ]
 }
