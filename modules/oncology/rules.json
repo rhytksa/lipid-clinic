@@ -1,0 +1,685 @@
+{
+  "reviewed": "2026-12-29",
+  "sources": {
+    "pdacNeo": {
+      "label": "HIRA 2026.12 통합본 p.32",
+      "url": "https://www.hira.or.kr/ebooksc/2026/12/BZ202612284569852.pdf#page=64"
+    },
+    "pdacPal": {
+      "label": "HIRA 2026.12 통합본 p.33",
+      "url": "https://www.hira.or.kr/ebooksc/2026/12/BZ202612284569852.pdf#page=65"
+    },
+    "btc": {
+      "label": "HIRA 2026.12 통합본 p.37",
+      "url": "https://www.hira.or.kr/ebooksc/2026/12/BZ202612284569852.pdf#page=69"
+    },
+    "btc2": {
+      "label": "HIRA 2026.12 통합본 p.38",
+      "url": "https://www.hira.or.kr/ebooksc/2026/12/BZ202612284569852.pdf#page=70"
+    },
+    "net": {
+      "label": "HIRA 2026.12 통합본 p.82–83",
+      "url": "https://www.hira.or.kr/ebooksc/2026/12/BZ202612284569852.pdf#page=114"
+    },
+    "general": {
+      "label": "HIRA 2026.12 통합본 일반원칙",
+      "url": "https://www.hira.or.kr/ebooksc/2026/12/BZ202612284569852.pdf#page=35"
+    },
+    "pembroOld": {
+      "label": "HIRA 제2025-133호 (2025.06.05)",
+      "url": "https://www.hira.or.kr/bbsDummy.do?brdBltNo=45645&brdScnBltNo=4&pgmid=HIRAA030023010000"
+    },
+    "gcsf": {
+      "label": "HIRA 2026.01 통합본 p.200 (현행 재확인 필요)",
+      "url": "https://www.hira.or.kr/ebooksc/2026/01/BZ202601052750163.pdf#page=233"
+    },
+    "esmoP": {
+      "label": "ESMO PDAC 2025.04.09 update",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12125698/"
+    },
+    "esmoP26": {
+      "label": "ESMO PDAC 2026.08.19 update",
+      "url": "https://www.esmo.org/guidelines/express-update-pancreatic-cancer"
+    },
+    "esmoB": {
+      "label": "ESMO BTC 2024.12.17 / 2025.01",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11846563/"
+    }
+  },
+  "rows": [
+    {
+      "id": "p-neo",
+      "cancer": "pdac",
+      "mode": "neo",
+      "name": "FOLFIRINOX",
+      "line": "수술 전",
+      "conditions": [
+        "경계성 절제 가능형 췌장암 (NCCN 기준; 다학제/외과 협진 기록)"
+      ],
+      "source": "pdacNeo",
+      "date": "2024.03.01 / 제2024-48호",
+      "cap": 12,
+      "combine": true,
+      "note": "선행+수술후 FOLFIRINOX 총 12주기."
+    },
+    {
+      "id": "p-ag",
+      "cancer": "pdac",
+      "mode": "adj",
+      "name": "Gemcitabine",
+      "line": "수술 후",
+      "conditions": [
+        "근치적 절제를 받은 1–3기 췌장암"
+      ],
+      "source": "pdacNeo",
+      "date": "2021.04.01 / 제2021-88호",
+      "cap": 6,
+      "combine": false
+    },
+    {
+      "id": "p-agc",
+      "cancer": "pdac",
+      "mode": "adj",
+      "name": "Gemcitabine + capecitabine",
+      "line": "수술 후",
+      "conditions": [
+        "근치적 절제를 받은 1–3기 췌장암"
+      ],
+      "source": "pdacNeo",
+      "date": "2021.05.01 / 제2021-129호",
+      "cap": 6,
+      "combine": false
+    },
+    {
+      "id": "p-affx",
+      "cancer": "pdac",
+      "mode": "adj",
+      "name": "FOLFIRINOX",
+      "line": "수술 후",
+      "conditions": [
+        "근치적 절제를 받은 1–3기 췌장암"
+      ],
+      "source": "pdacNeo",
+      "date": "2021.05.01 / 제2021-129호",
+      "cap": 12,
+      "combine": true
+    },
+    {
+      "id": "p-ffx",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "FOLFIRINOX",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 또는 재발성 췌장암"
+      ],
+      "source": "pdacPal",
+      "date": "2021.05.01 / 제2021-129호",
+      "minLine": 1,
+      "clinical": "전이성, 전신상태 양호 시 1차 주요 선택지 (ESMO 2025)."
+    },
+    {
+      "id": "p-gn",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "Gemcitabine + nab-paclitaxel",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 또는 재발성 췌장암"
+      ],
+      "source": "pdacPal",
+      "date": "2021.04.01 / 제2021-88호",
+      "minLine": 1,
+      "clinical": "전이성 1차 주요 선택지; FOLFIRINOX 이후에도 개별 검토 (ESMO 2025)."
+    },
+    {
+      "id": "p-gem",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "Gemcitabine",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 또는 재발성 췌장암"
+      ],
+      "source": "pdacPal",
+      "date": "2021.04.01 / 제2021-88호",
+      "minLine": 1,
+      "clinical": "공고에 등재된 요법. 실제 임상 우선순위와 이전 약제 실패/독성은 별도 판단."
+    },
+    {
+      "id": "p-gp",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "Gemcitabine + cisplatin",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 또는 재발성 췌장암"
+      ],
+      "source": "pdacPal",
+      "date": "2021.04.01 / 제2021-88호",
+      "minLine": 1,
+      "clinical": "공고에 등재된 요법. 실제 임상 우선순위와 이전 약제 실패/독성은 별도 판단."
+    },
+    {
+      "id": "p-ge",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "Gemcitabine + erlotinib",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 또는 재발성 췌장암"
+      ],
+      "source": "pdacPal",
+      "date": "2021.04.01 / 제2021-88호",
+      "minLine": 1,
+      "clinical": "공고에 등재된 요법. 실제 임상 우선순위와 이전 약제 실패/독성은 별도 판단."
+    },
+    {
+      "id": "p-ts",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "TS-1 (tegafur/gimeracil/oteracil)",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 또는 재발성 췌장암"
+      ],
+      "source": "pdacPal",
+      "date": "2021.04.01 / 제2021-88호",
+      "minLine": 1,
+      "clinical": "공고에 등재된 요법. 실제 임상 우선순위와 이전 약제 실패/독성은 별도 판단."
+    },
+    {
+      "id": "p-fp",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "5-FU + cisplatin",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 또는 재발성 췌장암"
+      ],
+      "source": "pdacPal",
+      "date": "2021.04.01 / 제2021-88호",
+      "minLine": 1,
+      "clinical": "공고에 등재된 요법. 실제 임상 우선순위와 이전 약제 실패/독성은 별도 판단."
+    },
+    {
+      "id": "p-fl",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "5-FU + leucovorin",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 또는 재발성 췌장암"
+      ],
+      "source": "pdacPal",
+      "date": "2021.04.01 / 제2021-88호",
+      "minLine": 1,
+      "clinical": "공고에 등재된 요법. 실제 임상 우선순위와 이전 약제 실패/독성은 별도 판단."
+    },
+    {
+      "id": "p-flp",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "5-FU + leucovorin + cisplatin",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 또는 재발성 췌장암"
+      ],
+      "source": "pdacPal",
+      "date": "2021.04.01 / 제2021-88호",
+      "minLine": 1,
+      "clinical": "공고에 등재된 요법. 실제 임상 우선순위와 이전 약제 실패/독성은 별도 판단."
+    },
+    {
+      "id": "p-rt",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "Capecitabine + RT",
+      "line": "1차 이상",
+      "conditions": [
+        "국소진행 또는 국소재발 (수술 R1 포함)"
+      ],
+      "source": "pdacPal",
+      "date": "2021.05.01 / 제2021-129호",
+      "minLine": 1
+    },
+    {
+      "id": "p-nap",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "NAPOLI (nal-IRI + 5-FU + LV)",
+      "line": "2차 이상",
+      "conditions": [
+        "전이성 췌장암",
+        "Gemcitabine 기반 치료 후 진행",
+        "ECOG 0–1"
+      ],
+      "source": "pdacPal",
+      "date": "2021.08.01 / 제2021-204호",
+      "minLine": 2,
+      "note": "이전 nal-IRI/NALIRIFOX 노출 후 재사용 및 세부 인정은 확인 필요.",
+      "clinical": "Gemcitabine 기반 치료 후 선택지; 이전 irinotecan/독성 및 전신상태 평가."
+    },
+    {
+      "id": "p-nal",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "NALIRIFOX",
+      "line": "1차",
+      "conditions": [
+        "전이성 췌장암"
+      ],
+      "source": "esmoP",
+      "date": "2025.04.09 ESMO",
+      "minLine": 1,
+      "maxLine": 1,
+      "uncertain": true,
+      "note": "2026.12 췌장암 주요 급여표에 해당 조합 미확인. 국내 허가 및 약제별 비용·기관 절차 확인.",
+      "clinical": "ESMO 2025: 전신상태 양호한 전이성 PDAC의 1차 권고."
+    },
+    {
+      "id": "p-ras",
+      "cancer": "pdac",
+      "mode": "pal",
+      "name": "Daraxonrasib",
+      "line": "2차 이상",
+      "conditions": [
+        "RAS G12 변이",
+        "이전 치료 실패",
+        "ECOG 0–1"
+      ],
+      "source": "esmoP26",
+      "date": "2026.08.19 ESMO",
+      "minLine": 2,
+      "uncertain": true,
+      "note": "국내 허가 및 급여 확인 필요. 연구/해외 지침 근거만으로 처방하지 않음.",
+      "clinical": "ESMO 2026 update의 분자표적 후속 치료 참고."
+    },
+    {
+      "id": "b-cap",
+      "cancer": "btc",
+      "mode": "adj",
+      "name": "Capecitabine",
+      "line": "수술 후",
+      "conditions": [
+        "병리 확진 담관암 R0/R1 또는 근육 침습성 담낭암의 근치적 절제"
+      ],
+      "source": "btc",
+      "date": "2024.03.01 / 제2024-48호",
+      "cap": 8,
+      "note": "AoV는 별도 FL 공고."
+    },
+    {
+      "id": "a-fl",
+      "cancer": "aov",
+      "mode": "adj",
+      "name": "5-FU + leucovorin",
+      "line": "수술 후",
+      "conditions": [
+        "수술한 원발 바터팽대부암"
+      ],
+      "source": "btc",
+      "date": "2023.01.01 / 제2023-312호",
+      "cap": 6
+    },
+    {
+      "id": "b-dur",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "GP + Durvalumab → Durvalumab 유지",
+      "line": "1차",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암",
+        "선암 (AoV 제외)",
+        "선행/보조/근치적 CCRT 후 재발인 경우 치료 종료 후 ≥6개월 (해당 없으면 충족)",
+        "급여 인정기관 요건 및 보고 의무 확인",
+        "현재 질병 진행 없음 (유지 치료 시)"
+      ],
+      "source": "btc",
+      "date": "2026.03.01 / 제2026-50호; 2026.04.02 / 제2026-88호",
+      "minLine": 1,
+      "maxLine": 1,
+      "ici": true,
+      "phase": true,
+      "note": "GP 초기 8주기 이후 중단. ICI 급여 1년, 공고의 자동연장 조건 충족 시 최대 2년; 고정 20주기 단정 금지.",
+      "clinical": "ESMO 2025 1차 권고 (I,A)."
+    },
+    {
+      "id": "b-pem",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "GP + Pembrolizumab",
+      "line": "1차",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암",
+        "국내 허가 및 조합별 비용 구분 확인"
+      ],
+      "source": "pembroOld",
+      "date": "2025.06.05 / 제2025-133호",
+      "minLine": 1,
+      "maxLine": 1,
+      "uncertain": true,
+      "note": "2025 공고 기타 병용요법에 등재: GP 기존 급여, pembrolizumab 전액본인부담 구조. 2026.12 현행 부록 및 유지기 비용·허가 범위는 재확인 필요.",
+      "clinical": "ESMO 2025 1차 권고 (I,A)."
+    },
+    {
+      "id": "btc-gp",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "Gemcitabine + cisplatin",
+      "line": "1차 이상",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암"
+      ],
+      "source": "btc",
+      "date": "2026.03.01 / 제2026-50호",
+      "minLine": 1
+    },
+    {
+      "id": "btc-fl",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "5-FU + leucovorin",
+      "line": "1차 이상",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암"
+      ],
+      "source": "btc",
+      "date": "2024.03.01 / 제2024-48호",
+      "minLine": 1
+    },
+    {
+      "id": "btc-fp",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "5-FU + cisplatin",
+      "line": "1차 이상",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암"
+      ],
+      "source": "btc",
+      "date": "2024.03.01 / 제2024-48호",
+      "minLine": 1
+    },
+    {
+      "id": "aov-gp",
+      "cancer": "aov",
+      "mode": "pal",
+      "name": "Gemcitabine + cisplatin",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 국소진행 또는 전이성 AoV암; 내시경상 원발 또는 수술·병리 원발 확인"
+      ],
+      "source": "btc",
+      "date": "2026.03.01 / 제2026-50호",
+      "minLine": 1
+    },
+    {
+      "id": "aov-fl",
+      "cancer": "aov",
+      "mode": "pal",
+      "name": "5-FU + leucovorin",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 국소진행 또는 전이성 AoV암; 내시경상 원발 또는 수술·병리 원발 확인"
+      ],
+      "source": "btc",
+      "date": "2024.03.01 / 제2024-48호",
+      "minLine": 1
+    },
+    {
+      "id": "aov-fp",
+      "cancer": "aov",
+      "mode": "pal",
+      "name": "5-FU + cisplatin",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 국소진행 또는 전이성 AoV암; 내시경상 원발 또는 수술·병리 원발 확인"
+      ],
+      "source": "btc",
+      "date": "2024.03.01 / 제2024-48호",
+      "minLine": 1
+    },
+    {
+      "id": "b-fg",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "Pemigatinib",
+      "line": "2차 이상",
+      "conditions": [
+        "국소진행 또는 전이성 담관암",
+        "FGFR2 fusion 또는 rearrangement"
+      ],
+      "source": "btc2",
+      "date": "2025.05.01 / 제2025-112호",
+      "minLine": 2,
+      "clinical": "ESMO 2025: FGFR2 fusion/rearrangement 진행 후 표적치료 권고."
+    },
+    {
+      "id": "b-msi",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "Pembrolizumab (MSI-H/dMMR)",
+      "line": "2차 이상",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암",
+        "선암 (AoV 제외)",
+        "이전 치료 후 진행",
+        "MSI-H 또는 dMMR",
+        "이전 면역관문억제제 미투여",
+        "급여 인정기관 요건 및 보고 의무 확인",
+        "현재 질병 진행 없음 (유지 치료 시)"
+      ],
+      "source": "btc2",
+      "date": "2026.01.01 / 제2025-272호; 2026.04.02 / 제2026-88호",
+      "minLine": 2,
+      "ici": true,
+      "note": "ICI 인정기간 1년, 조건부 최대 2년."
+    },
+    {
+      "id": "b-folfox",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "FOLFOX / FOLFIRI",
+      "line": "2차 이상",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암"
+      ],
+      "source": "esmoB",
+      "date": "ESMO 2025 참고",
+      "minLine": 2,
+      "uncertain": true,
+      "note": "후속 항암 선택지; 주요 암종별 표의 통상 급여는 확인되지 않음. 기관 허가초과 요법 검토. 국내 적응증·급여·승인 절차 확인."
+    },
+    {
+      "id": "b-idh",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "Ivosidenib (IDH1)",
+      "line": "2차 이상",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암"
+      ],
+      "source": "esmoB",
+      "date": "ESMO 2025 참고",
+      "minLine": 2,
+      "uncertain": true,
+      "note": "IDH1 변이 표적치료 후보. 국내 적응증·급여·승인 절차 확인."
+    },
+    {
+      "id": "b-futi",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "Futibatinib (FGFR2)",
+      "line": "2차 이상",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암"
+      ],
+      "source": "esmoB",
+      "date": "ESMO 2025 참고",
+      "minLine": 2,
+      "uncertain": true,
+      "note": "FGFR2 fusion/rearrangement 표적치료 후보. 국내 적응증·급여·승인 절차 확인."
+    },
+    {
+      "id": "b-her2",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "HER2 표적치료 (T-DXd / Zanidatamab 등)",
+      "line": "2차 이상",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암"
+      ],
+      "source": "esmoB",
+      "date": "ESMO 2025 참고",
+      "minLine": 2,
+      "uncertain": true,
+      "note": "HER2 IHC/ISH 및 이전 치료에 따른 후보. 국내 적응증·급여·승인 절차 확인."
+    },
+    {
+      "id": "b-braf",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "Dabrafenib + trametinib (BRAF V600E)",
+      "line": "2차 이상",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암"
+      ],
+      "source": "esmoB",
+      "date": "ESMO 2025 참고",
+      "minLine": 2,
+      "uncertain": true,
+      "note": "BRAF V600E 변이 후보. 국내 적응증·급여·승인 절차 확인."
+    },
+    {
+      "id": "b-fusion",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "NTRK / RET fusion 표적치료",
+      "line": "2차 이상",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암"
+      ],
+      "source": "esmoB",
+      "date": "ESMO 2025 참고",
+      "minLine": 2,
+      "uncertain": true,
+      "note": "변이와 국내 허가 범위 확인. 국내 적응증·급여·승인 절차 확인."
+    },
+    {
+      "id": "b-len",
+      "cancer": "btc",
+      "mode": "pal",
+      "name": "Lenvatinib + Pembrolizumab",
+      "line": "2차 이상",
+      "conditions": [
+        "병리 확진된 절제 불가 국소진행 또는 전이성 담도암"
+      ],
+      "source": "esmoB",
+      "date": "ESMO 2025 참고",
+      "minLine": 3,
+      "uncertain": true,
+      "note": "사용자 참고표 수록. 임상 근거·허가초과/급여 별도 확인. 국내 적응증·급여·승인 절차 확인."
+    },
+    {
+      "id": "a-folfox",
+      "cancer": "aov",
+      "mode": "pal",
+      "name": "FOLFOX / 기타 후속 치료",
+      "line": "2차 이상",
+      "conditions": [
+        "절제 불가 국소진행 또는 전이성 AoV암; 내시경상 원발 또는 수술·병리 원발 확인"
+      ],
+      "source": "btc",
+      "date": "2026.12 검토",
+      "minLine": 2,
+      "uncertain": true,
+      "note": "AoV의 독립 근거·기관 허가초과 승인/별도 규정 및 주기 확인."
+    },
+    {
+      "id": "net-lan",
+      "cancer": "net",
+      "mode": "pal",
+      "name": "Lanreotide acetate",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 진행성 또는 전이성 췌장 NET",
+        "분화가 좋은 NET G1–2"
+      ],
+      "source": "net",
+      "date": "2025.07.01 / 제2025-152호",
+      "minLine": 1
+    },
+    {
+      "id": "net-sun",
+      "cancer": "net",
+      "mode": "pal",
+      "name": "Sunitinib",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 진행성 또는 전이성 췌장 NET",
+        "분화가 좋은 NET G1–2"
+      ],
+      "source": "net",
+      "date": "2025.07.01 / 제2025-152호",
+      "minLine": 1
+    },
+    {
+      "id": "net-eve",
+      "cancer": "net",
+      "mode": "pal",
+      "name": "Everolimus",
+      "line": "1차 이상",
+      "conditions": [
+        "절제 불가 진행성 또는 전이성 췌장 NET",
+        "분화가 좋은 NET G1–2"
+      ],
+      "source": "net",
+      "date": "2025.07.01 / 제2025-152호",
+      "minLine": 1
+    },
+    {
+      "id": "net-lu",
+      "cancer": "net",
+      "mode": "pal",
+      "name": "177Lu-oxodotreotide (PRRT)",
+      "line": "4차 이상",
+      "conditions": [
+        "절제 불가 진행성 또는 전이성 췌장 NET",
+        "성인 / 분화가 좋은 NET G1–2",
+        "SSTR 양성"
+      ],
+      "source": "net",
+      "date": "2025.07.01 / 제2025-152호",
+      "minLine": 4,
+      "note": "췌장 NET은 4차 이상; 위장관 NET 3차 이상과 구분. 동반 SSA 약값 전액본인부담."
+    },
+    {
+      "id": "net-ep",
+      "cancer": "net",
+      "mode": "pal",
+      "name": "Etoposide + cisplatin",
+      "line": "1차 이상",
+      "conditions": [
+        "절제불가 진행성/전이성 NEC 또는 NET G3"
+      ],
+      "source": "net",
+      "date": "2025.07.01 / 제2025-152호",
+      "minLine": 1,
+      "note": "Well-differentiated NET G3와 poorly differentiated NEC의 임상 치료 전략을 별도 평가."
+    },
+    {
+      "id": "net-dox",
+      "cancer": "net",
+      "mode": "pal",
+      "name": "Doxorubicin",
+      "line": "1차 이상",
+      "conditions": [
+        "절제불가 진행성/전이성 NEC"
+      ],
+      "source": "net",
+      "date": "2025.07.01 / 제2025-152호",
+      "minLine": 1
+    }
+  ]
+}
