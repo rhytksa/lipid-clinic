@@ -36,13 +36,13 @@
       "id": "hbv",
       "label": "HBV · B형간염",
       "description": "B형간염",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "hcv",
       "label": "HCV · C형간염",
       "description": "C형간염",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "ckd",
