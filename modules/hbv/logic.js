@@ -3,7 +3,7 @@ const evaluate=function hbv(v,n,need){
 let clinical="판정 대기",coverage="판정 대기",action="처방 검토 보류",ct="no",bt="no",at="no",detail=[];
 need("mode","치료 목적 선택","clinical","required");const mode=v("mode"),dna=n("dna"),positive=v("dnaStatus")==="pos",l=v("liver"),cir=["comp","decomp","hcc","both"].includes(l),decomp=["decomp","both"].includes(l),ast=n("ast"),alt=n("alt"),enz=Math.max(ast??-1,alt??-1),h=v("hbe");
 if(mode==="initial"){
-for(const x of ["chronic","dnaStatus","liver"])need(x,"초치료 평가","clinical","required");
+need("liver","간경변/HCC 여부","clinical","required");if(dna===null&&!v("dnaStatus"))need("dna","HBV DNA 정량 입력 (불검출 0)","clinical","required");
 if(positive&&!cir)need("dna","정량 기준 평가","clinical","required");
 if(!cir&&positive&&dna!==null&&dna>=2000){need("hbe","HBeAg별 급여 역가","coverage","conditional");if(ast===null&&alt===null){need("alt","ALT 또는 AST 한 가지를 입력하면 급여 판정","coverage","conditional");}if(enz>=40&&enz<80)need("fib","A2/F2 증빙 평가","coverage","conditional");}
 if(v("chronic")==="active"||v("chronic")==="chronic"){
@@ -80,24 +80,24 @@ return {clinical,coverage,action,ct,bt,at,detail};
 };
 ClinicModule.register(id,function(){
  const page=document.getElementById(id+'Page'),form=document.getElementById(id+'Form'),q=k=>document.getElementById(id+'-'+k),out=k=>document.getElementById(id+k);
- const v=k=>q(k)?.value??'',n=k=>{const x=q(k);return x&&x.value!==''&&x.validity.valid&&Number.isFinite(x.valueAsNumber)?x.valueAsNumber:null;};
+ const v=k=>{if(k==='chronic'&&q('mode').value==='initial')return 'chronic';if(k==='dnaStatus'&&q('mode').value==='initial'&&q('dna').value!==''&&q('dna').validity.valid)return Number(q('dna').value)>0?'pos':'neg';return q(k)?.value??'';},n=k=>{const x=q(k);return x&&x.value!==''&&x.validity.valid&&Number.isFinite(x.valueAsNumber)?x.valueAsNumber:null;};
  const make=(tag,cls,t)=>{const e=document.createElement(tag);e.className=cls;e.textContent=t;return e;};
  const verdict=(suffix,label,value,style)=>{const e=out(suffix);e.className='verdict '+style;e.replaceChildren(make('span','label',label),make('strong','headline',value));};
  function render(){
   const missing=[];
   for(const k of ["age","sex","hbe","chronic","dna","alt","ast","fib","hbs","hbc","risk","phase","endDate","transplantDate","startDate"]){const e=q(k);if(e)e.closest("label").hidden=(["age","sex","hbe","chronic","dna","alt","ast","fib"].includes(k)?v("mode")!=="initial":v("mode")!=="proph")||(["age","sex"].includes(k)&&!(n("dna")>1e8))||(k==="fib"&&!(n("dna")>1e8)&&!(Math.max(n("alt")??-1,n("ast")??-1)>=40&&Math.max(n("alt")??-1,n("ast")??-1)<80))||(k==="dna"&&v("dnaStatus")!=="pos")||(k==="endDate"&&v("phase")!=="ended")||(["transplantDate","startDate"].includes(k)&&!(v("risk")==="hsct"&&v("hbs")==="neg"&&v("dnaStatus")==="neg"&&v("hbc")==="pos"));}
-  const result=evaluate(v,n,(k,why,scope,kind)=>{const e=q(k);if(e&&(e.type==='number'?n(k)===null:!v(k)))missing.push(k);});const treating=result.clinical.includes("권고")&&!result.clinical.includes("감시")||v("mode")==="ongoing";for(const k of ["drug","crcl","preg","review"])q(k).closest("label").hidden=!treating;for(const k of ["liver","flare"])q(k).closest("label").hidden=!(v("mode")==="initial"||treating);q("dnaStatus").closest("label").hidden=!v("mode")||v("mode")==="ongoing";
+  const result=evaluate(v,n,(k,why,scope,kind)=>{const e=q(k);if(e&&(e.type==='number'?n(k)===null:!v(k)))missing.push(k);});const treating=result.clinical.includes("권고")&&!result.clinical.includes("감시")||v("mode")==="ongoing";for(const k of ["drug","crcl","preg","review"])q(k).closest("label").hidden=!treating;for(const k of ["liver","flare"])q(k).closest("label").hidden=!(v("mode")==="initial"||treating);out("Safety").hidden=!treating; if(v("mode")==="ongoing")out("Safety").open=true;q("chronic").closest("label").hidden=true;q("dnaStatus").closest("label").hidden=!v("mode")||v("mode")==="ongoing"||v("mode")==="initial"&&n("dna")!==null;q("dna").closest("label").hidden=v("mode")!=="initial";
   const bad=fields.filter(k=>!q(k).closest("label").hidden&&(!q(k).validity.valid||(id==='htn'&&k==='dbp'&&n('dbp')!==null&&n('sbp')!==null&&n('dbp')>=n('sbp'))||(id==='hbv'&&k==='dna'&&v('dnaStatus')==='neg'&&n('dna')>0)));
   if(bad.length){result.action='입력 오류 확인 · 처방 검토 보류';result.at='warn';if(result.bt==='ok'){result.coverage='입력 오류 확인 후 급여 평가';result.bt='no';}}
   verdict('Coverage','건강보험 급여 (대상 조건)',result.coverage,result.bt);
   verdict('Clinical','임상 치료 권고',result.clinical,result.ct);
   verdict('Action','오늘의 치료 계획 / 안전성',result.action,result.at);
-  out('Details').replaceChildren(...result.detail.map(t=>make('li','',t)));
+  const d=out('Safety');if(!d.hidden&&!d.open){const link=make('button','','처방 전 추가 입력 펼치기');link.type='button';link.addEventListener('click',()=>{d.open=true;d.scrollIntoView({block:'center'});});out('Action').append(link);}out('Details').replaceChildren(...result.detail.map(t=>make('li','',t)));
   const vals=fields.filter(k=>v(k)!==''&&!q(k).closest('label').hidden).map(k=>{const e=q(k);return e.closest('label').childNodes[0].textContent.trim()+': '+(e.tagName==='SELECT'?e.selectedOptions[0].textContent:e.value);});
   out('Emr').value=['[B형간염 진료 참고 — 자동 산출, 직접 검증 필요]',...vals,'급여: '+result.coverage,'임상: '+result.clinical,'안전성: '+result.action,...result.detail,...(missing.length||bad.length?['입력 미완료/오류 있음']:[])].join('\n');
  }
  if(window.ClinicInputUX)window.ClinicInputUX.register(id+'Page',{form:id+'Form',result:id+'Results',verdicts:{coverage:id+'Coverage',clinical:id+'Clinical',safety:id+'Action'},confirm:[],risk:[],build(t){evaluate(v,n,(k,why,scope,kind)=>t.require(id+'-'+k,why,scope,kind));}});
- form.addEventListener('input',render);form.addEventListener('change',render);form.addEventListener('reset',()=>queueMicrotask(render));
+ out('Results').addEventListener('click',()=>{if(!out('Safety').hidden)out('Safety').open=true;},true);form.addEventListener('input',render);form.addEventListener('change',render);form.addEventListener('reset',()=>queueMicrotask(render));
  out('Copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out('Emr').value);out('CopyStatus').textContent='복사 완료';}catch(e){out('Emr').select();out('CopyStatus').textContent='자동 복사 불가: 선택된 내용을 직접 복사하세요.';}});
  render();
 });

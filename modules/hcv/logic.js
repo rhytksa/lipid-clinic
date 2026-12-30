@@ -8,7 +8,7 @@ req("rna","활동성 감염 확인");
 if(rna==="neg"){clinical="활동성 C형간염 근거 없음";coverage="DAA 급여 대상 아님";action="DAA 시작하지 않음";ct="ok";at="ok";detail.push("최근 노출 또는 급성 감염 의심 시 RNA 반복 검사.");return {clinical,coverage,action,ct,bt,at,detail};}
 if(rna!=="pos")return {clinical,coverage,action,ct,bt,at,detail};
 clinical="활동성 HCV: 항바이러스 치료 권고";ct="ok";
-req("liver","Child B/C 또는 과거 비대상성이면 PI 사용 금지");req("prior","초치료/재치료 요법 결정");req("chronic","만성 C형간염 급여 증빙","coverage","conditional");
+req("liver","Child B/C 또는 과거 비대상성이면 PI 사용 금지");req("prior","초치료/재치료 요법 결정");
 const chronic=v("chronic")==="yes",geno=!!g,known=l&&p;
 if(!known){action="간경변 상태와 이전 치료만 먼저 입력하세요";coverage="간경변·치료 이력 입력 대기";}
 else if(standard&&safe){
@@ -57,23 +57,23 @@ return {clinical,coverage,action,ct,bt,at,detail};
 };
 ClinicModule.register(id,function(){
  const page=document.getElementById(id+'Page'),form=document.getElementById(id+'Form'),q=k=>document.getElementById(id+'-'+k),out=k=>document.getElementById(id+k);
- const v=k=>q(k)?.value??'',n=k=>{const x=q(k);return x&&x.value!==''&&x.validity.valid&&Number.isFinite(x.valueAsNumber)?x.valueAsNumber:null;};
+ const v=k=>{const raw=q('rna').value;if(k==='rna'&&raw==='acute')return 'pos';if(k==='chronic')return raw==='pos'?'yes':raw==='acute'?'no':'';return q(k)?.value??'';},n=k=>{const x=q(k);return x&&x.value!==''&&x.validity.valid&&Number.isFinite(x.valueAsNumber)?x.valueAsNumber:null;};
  const make=(tag,cls,t)=>{const e=document.createElement(tag);e.className=cls;e.textContent=t;return e;};
  const verdict=(suffix,label,value,style)=>{const e=out(suffix);e.className='verdict '+style;e.replaceChildren(make('span','label',label),make('strong','headline',value));};
  function render(){
-  const missing=[];for(const k of fields){const e=q(k);e.closest("label").hidden=k!=="rna"&&(v("rna")!=="pos"||(["egfr","preg","hbv","interact","ddi","special"].includes(k)&&!(v("liver")&&v("prior")))||(k==="rbv"&&!["decomp","past"].includes(v("liver"))&&!(v("liver")==="comp"&&["ns5a","sof","gle"].includes(v("prior")))));}
-  const result=evaluate(v,n,(k,why,scope,kind)=>{const e=q(k);if(e&&(e.type==='number'?n(k)===null:!v(k)))missing.push(k);});
+  const missing=[];for(const k of fields){const e=q(k);e.closest("label").hidden=k==="chronic"||k!=="rna"&&(v("rna")!=="pos"||(["egfr","preg","hbv","interact","ddi","special"].includes(k)&&!(v("liver")&&v("prior")))||(k==="rbv"&&!["decomp","past"].includes(v("liver"))&&!(v("liver")==="comp"&&["ns5a","sof","gle"].includes(v("prior")))));}
+  out("Safety").hidden=!(v("rna")==="pos"&&v("liver")&&v("prior"));const result=evaluate(v,n,(k,why,scope,kind)=>{const e=q(k);if(e&&(e.type==='number'?n(k)===null:!v(k)))missing.push(k);});
   const bad=fields.filter(k=>!q(k).closest("label").hidden&&!q(k).validity.valid||(id==='htn'&&k==='dbp'&&n('dbp')!==null&&n('sbp')!==null&&n('dbp')>=n('sbp'))||(id==='hbv'&&k==='dna'&&v('dnaStatus')==='neg'&&n('dna')>0));
   if(bad.length){result.action='입력 오류 확인 · 처방 검토 보류';result.at='warn';if(result.bt==='ok'){result.coverage='입력 오류 확인 후 급여 평가';result.bt='no';}}
   verdict('Coverage','건강보험 급여 (대상 조건)',result.coverage,result.bt);
   verdict('Clinical','임상 치료 권고',result.clinical,result.ct);
   verdict('Action','오늘의 치료 계획 / 안전성',result.action,result.at);
-  out('Details').replaceChildren(...result.detail.map(t=>make('li','',t)));
+  const d=out('Safety');if(!d.hidden&&!d.open){const link=make('button','','처방 전 추가 입력 펼치기');link.type='button';link.addEventListener('click',()=>{d.open=true;d.scrollIntoView({block:'center'});});out('Action').append(link);}out('Details').replaceChildren(...result.detail.map(t=>make('li','',t)));
   const vals=fields.filter(k=>v(k)!==''&&!q(k).closest('label').hidden).map(k=>{const e=q(k);return e.closest('label').childNodes[0].textContent.trim()+': '+(e.tagName==='SELECT'?e.selectedOptions[0].textContent:e.value);});
   out('Emr').value=['[C형간염 진료 참고 — 자동 산출, 직접 검증 필요]',...vals,'급여: '+result.coverage,'임상: '+result.clinical,'안전성: '+result.action,...result.detail,...(missing.length||bad.length?['입력 미완료/오류 있음']:[])].join('\n');
  }
  if(window.ClinicInputUX)window.ClinicInputUX.register(id+'Page',{form:id+'Form',result:id+'Results',verdicts:{coverage:id+'Coverage',clinical:id+'Clinical',safety:id+'Action'},confirm:[],risk:[],build(t){evaluate(v,n,(k,why,scope,kind)=>t.require(id+'-'+k,why,scope,kind));}});
- form.addEventListener('input',render);form.addEventListener('change',render);form.addEventListener('reset',()=>queueMicrotask(render));
+ out('Results').addEventListener('click',()=>{if(!out('Safety').hidden)out('Safety').open=true;},true);form.addEventListener('input',render);form.addEventListener('change',render);form.addEventListener('reset',()=>queueMicrotask(render));
  out('Copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out('Emr').value);out('CopyStatus').textContent='복사 완료';}catch(e){out('Emr').select();out('CopyStatus').textContent='자동 복사 불가: 선택된 내용을 직접 복사하세요.';}});
  render();
 });
