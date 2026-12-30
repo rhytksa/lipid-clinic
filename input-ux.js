@@ -249,7 +249,7 @@ function syncOptions(page){
   const selected=select.selectedIndex, selectedUsable=selected>=0&&!arr[selected].disabled&&!arr[selected].parentElement?.disabled;
   for(const [i,item] of [...group.children].entries()){
    const disabled=select.disabled||arr[i].disabled||!!arr[i].parentElement?.disabled;
-   item.setAttribute('aria-checked',String(i===selected));
+   item.classList.toggle('clinic-option-unknown',['','unknown'].includes(arr[i].value)&&/미확인|선택|미검사|불명/.test(arr[i].textContent));item.setAttribute('aria-checked',String(i===selected));
    item.setAttribute('aria-disabled',String(disabled));item.tabIndex=!disabled&&i===(selectedUsable?selected:available)?0:-1;
   }
   if(select.getAttribute('aria-invalid')==='true')group.setAttribute('aria-invalid','true');else group.removeAttribute('aria-invalid');
@@ -257,12 +257,50 @@ function syncOptions(page){
 }
 function optionFocus(select){const g=optionGroups.get(select);return g&&!g.hidden?g.querySelector('[tabindex="0"]')||g.querySelector('[aria-checked="true"]')||select:select;}
 
+
+/* Explicit batch entry for observed negatives; never infer or prefill clinical findings. */
+const negativeDefaults={"lipidPage":{"hepatic":"safe"},"dmPage":{"dmRecentLow":"none","dmLiver":"normal"},"hfPage":{"hfVolume":"dry","hfDiabetes":"no"},"oncologyPage":{"oncGfactor":"no","oncGprev":"no","oncGfever":"no"},"htnPage":{"htn-acute":"no","htn-special":"no","htn-risk":"low","htn-med":"none","htn-lowdose":"no"},"hbvPage":{"hbv-liver":"none","hbv-flare":"no","hbv-preg":"no"},"hcvPage":{"hcv-liver":"none","hcv-prior":"none","hcv-preg":"no","hcv-interact":"none","hcv-special":"no"},"ckdPage":{"ckd-acute":"no","ckd-dial":"no","ckd-dm":"no","ckd-hf":"no","ckd-risk":"no","ckd-ras":"none","ckd-sglt":"none","ckd-fine":"none"},"afPage":{"af-hf":"no","af-htn":"no","af-dm":"no","af-stroke":"no","af-vasc":"no","af-valve":"no","af-acute":"no","af-special":"no","af-med":"none","af-pgp":"no"},"copdPage":{"copd-acute":"no","copd-med":"none","copd-pneumonia":"no"},"vtePage":{"vte-urgent":"no","vte-special":"no"},"goutPage":{"gout-sepsis":"no","gout-tophus":"no","gout-stone":"no","gout-cv":"no","gout-ult":"none","gout-risk":"no","gout-colch":"no"},"thyroidPage":{"thyroid-risk":"no","thyroid-special":"no","thyroid-urgent":"no","thyroid-med":"none"},"anemiaPage":{"anemia-urgent":"no","anemia-infection":"no","anemia-dial":"no"},"electrolytePage":{"electrolyte-sym":"no"},"pancreatitisPage":{"pancreatitis-organ":"none","pancreatitis-comp":"no","pancreatitis-shock":"no","pancreatitis-sirs":"no","pancreatitis-overload":"no","pancreatitis-cholangitis":"no","pancreatitis-obstruction":"no","pancreatitis-infection":"no"},"painPage":{"pain-tox":"none","pain-red":"no","pain-nsaid":"none"},"steroidPage":{"steroid-acute":"no","steroid-stress":"no","steroid-withdraw":"no","steroid-otherimm":"no"}};
+const quickPanels=new WeakMap();
+function negativeFields(page){
+ const entries=Object.entries(negativeDefaults[page.id]||{});
+ return entries.flatMap(([id,value])=>{
+  const x=page.querySelector('#'+id);
+  if(!x||x.tagName!=='SELECT'||x.disabled||!visible(x)||x.closest('details:not([open])')||!['','unknown'].includes(x.value))return [];
+  const i=[...x.options].findIndex(o=>o.value===value&&!o.disabled&&!o.parentElement?.disabled);
+  return i<0?[]:[{x,i,value,label:name(x)+' → '+x.options[i].textContent.trim()}];
+ });
+}
+function quickNegatives(page){
+ let panel=quickPanels.get(page),items=negativeFields(page);
+ if(!items.length){if(panel)panel.hidden=true;return;}
+ const form=page.querySelector('form'),heading=form?.querySelector('h2');if(!form)return;
+ if(!panel){
+  panel=el('div',owned+' clinic-quick-negatives');
+  const top=el('strong','','해당 없음 빠른 입력'),list=el('div','clinic-quick-list'),b=el('button','clinic-quick-button','아래 항목 모두 해당 없음 · 적용');
+  b.type='button';
+  b.addEventListener('click',()=>{
+   const current=negativeFields(page);
+   if(panel.dataset.key!==JSON.stringify(current.map(a=>[a.x.id,a.value,a.label]))){quickNegatives(page);return;}
+   for(const a of current){if(negativeFields(page).some(z=>z.x===a.x&&z.value===a.value))choose(a.x,a.i);}
+   schedule();
+  });
+  panel.append(top,list,b);
+  if(heading)heading.after(panel);else form.prepend(panel);
+  quickPanels.set(page,panel);
+ }
+ panel.hidden=false;
+ const key=JSON.stringify(items.map(a=>[a.x.id,a.value,a.label]));
+ if(panel.dataset.key===key)return;panel.dataset.key=key;
+ panel.querySelector('.clinic-quick-list').textContent=items.map(a=>a.label).join(' · ');
+ panel.querySelector('button').textContent='위 '+items.length+'개 항목 모두 확인됨 · 적용';
+}
+
 let scheduled=false;
-function schedule(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;for(const page of host.children){const config=configs.get(page.id);if(!page.hidden){if(config)decorate(page,config);syncOptions(page);}}});}
+function schedule(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;for(const page of host.children){const config=configs.get(page.id);if(!page.hidden){if(config)decorate(page,config);syncOptions(page);quickNegatives(page);}}});}
 host.addEventListener('input',event=>{const s=event.target;if(s.matches?.('[data-clinic-confirm]')){const x=document.getElementById(s.dataset.clinicConfirm);if(x)x.checked=s.value==='yes';}schedule();},true);
 host.addEventListener('change',event=>{const s=event.target;if(s.matches?.('[data-clinic-confirm]')){const x=document.getElementById(s.dataset.clinicConfirm);if(x)x.checked=s.value==='yes';}if(['oncCancer','oncMode','oncRegimen'].includes(s.id)){const x=host.querySelector('[data-clinic-confirm="oncSafety"]');if(x)x.value='';}schedule();},true);
 host.addEventListener('reset',()=>queueMicrotask(schedule),true);
-host.addEventListener('click',schedule,true);
+host.addEventListener('click',schedule,true);host.addEventListener('toggle',schedule,true);
 new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.'+owned)&&!(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].length&&[...r.addedNodes,...r.removedNodes].every(n=>n.nodeType===1&&n.classList.contains(owned)))))schedule();}).observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','disabled','selected','value','label']});
 Object.defineProperty(window,'ClinicInputUX',{value:Object.freeze({register}),writable:false});
 schedule();

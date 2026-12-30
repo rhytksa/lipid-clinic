@@ -45,3 +45,9 @@
 #moduleHost .clinic-ux-required-missing>.clinic-options,#moduleHost .clinic-ux-invalid>.clinic-options{outline:2px solid #c62828;outline-offset:2px;border-radius:8px}
 #moduleHost .clinic-ux-conditional-missing>.clinic-options{outline:2px solid #c26912;outline-offset:2px;border-radius:8px}
 @media(max-width:760px){#moduleHost .clinic-option{min-height:44px;padding:10px 12px;font-size:14px}#moduleHost .clinic-options-many{max-height:320px}}
+
+/* Unknown state is neutral, not a positive confirmation. */
+#moduleHost .clinic-option-unknown[aria-checked=true],#moduleHost .clinic-option-unknown[aria-checked=true]:hover{background:#f0f3f5;border-color:#aab9c5;color:#526575;font-weight:550}
+#moduleHost .clinic-quick-negatives{border:1px solid #cbdcd9;background:#f2f8f7;border-radius:10px;padding:10px 12px;margin:8px 0 16px;font-size:13px;color:#254657}
+#moduleHost .clinic-quick-list{font-size:12px;line-height:1.5;margin:5px 0 8px;overflow-wrap:anywhere}
+#moduleHost .clinic-quick-button{font-size:13px;padding:8px 12px;min-height:40px;color:#12665e;border-color:#89b4ae}
