@@ -2,7 +2,7 @@
 <p class="intro">성인 제2형 당뇨병 외래 · 급여와 임상적 치료 권고는 별도입니다. 환자 식별정보를 입력하지 마십시오. 입력값은 저장·전송하지 않습니다.</p>
 <a class="quick-link" href="#dmResults">급여 및 처방 판정 바로 보기</a>
 <div class="layout"><div><form id="dmForm" class="panel" autocomplete="off" novalidate>
-<h2>진료 유형</h2><label class="field">오늘 진료 목적<select id="dmMode"><option value="new">1. 신규 진단 / 초치료</option><option value="follow">2. 기존 치료 재평가 / 증량·감량·전환</option></select></label><h3>혈당 및 환자 정보</h3><p class="muted">현재 상태를 입력하면 약제와 치료 방법을 자동으로 제안합니다.</p>
+<div class="patient-heading"><h2>진료 유형</h2><button type="reset">초기화</button></div><label class="field">오늘 진료 목적<select id="dmMode"><option value="new">1. 신규 진단 / 초치료</option><option value="follow">2. 기존 치료 재평가 / 증량·감량·전환</option></select></label><h3>혈당 및 환자 정보</h3><p class="muted">현재 상태를 입력하면 약제와 치료 방법을 자동으로 제안합니다.</p>
 <label class="field">당뇨 유형<select id="dmType"><option value="t2">제2형 당뇨병 의심 / 확진</option><option value="t3">췌장성 당뇨 (type 3c)</option><option value="t1">제1형 / LADA 의심</option><option value="preg">임신 / 임신 계획 / 수유</option></select></label>
 <label class="field">진단 상태<select id="dmDx"><option value="unknown">진단 평가 중 (반복 확인 전)</option><option value="confirmed">제2형 당뇨 확진 (과거 진단 또는 검사 확인)</option></select></label>
 <div class="formrow">
@@ -34,7 +34,7 @@
 <label class="field">간기능<select id="dmLiver"><option value="unknown">미확인</option><option value="normal">유의한 간기능 장애 없음</option><option value="caution">간질환 / 간기능 이상</option><option value="severe">비대상성 간경변 / 중증 간장애</option></select></label>
 <label class="check"><input id="dmAsc" type="checkbox">ASCVD</label><label class="check"><input id="dmHf" type="checkbox">심부전</label><label class="check"><input id="dmCkd" type="checkbox">CKD (지속적 eGFR 저하 또는 albuminuria)</label><label class="check"><input id="dmObesity" type="checkbox">비만 / 체중 조절 필요</label><label class="check"><input id="dmHypo" type="checkbox">고령·쇠약 / 저혈당 고위험 / 불규칙 식사</label><label class="check"><input id="dmPancreas" type="checkbox">췌장염 병력 또는 중증 위마비</label><label class="check"><input id="dmAcute" type="checkbox">AKI·급성질환·금식·탈수·저산소증·수술 예정</label>
 <label class="check" id="dmReviewField"><input id="dmReviewed" type="checkbox"><span id="dmReviewText">검토 약제의 알레르기·병용 금기 확인</span></label>
-</div><div class="section actions"><button type="reset">전체 초기화</button><a class="quick-link" href="#dmResults">계산 결과 보기</a></div>
+</div><div class="section actions"><a class="quick-link" href="#dmResults">계산 결과 보기</a></div>
 </form></div>
 <div><section class="panel" id="dmResults" aria-live="polite"><h2>오늘의 처방 계획</h2><div id="dmPlan" style="margin:10px 0 14px"></div>
 <div class="decision-grid"><div class="verdict" id="dmCoverage"></div><div class="verdict" id="dmClinical"></div><div class="verdict" id="dmAction"></div></div>

@@ -4,8 +4,8 @@
 </style>
 <p class="intro">성인 암성 통증 · 현재 진통제 → 기저약 + PRN 선택. 식별정보 입력 금지 · 저장/전송 없음.</p>
 <form id="painForm" autocomplete="off" novalidate><div class="pain-grid">
-<section class="panel pain-in"><h2>현재 진통제</h2><p class="pain-note">최근 24시간 실제 정규약 + PRN 총량을 입력하세요. 패치는 현재 동시 부착량(µg/h), CIV는 시간당 용량입니다.</p>
-<div id="painMeds"></div><div class="actions"><button type="button" id="painAdd">+ 약제 추가</button><button type="reset">초기화</button></div>
+<section class="panel pain-in"><div class="patient-heading"><h2>현재 진통제</h2><button type="reset">초기화</button></div><p class="pain-note">최근 24시간 실제 정규약 + PRN 총량을 입력하세요. 패치는 현재 동시 부착량(µg/h), CIV는 시간당 용량입니다.</p>
+<div id="painMeds"></div><div class="actions"><button type="button" id="painAdd">+ 약제 추가</button></div>
 <div class="pain-three"><label class="field">통증 NRS<input type="number" id="pain-nrs" min="0" max="10" step="1" inputmode="numeric" placeholder="0–10"></label><label class="field">PRN 횟수/24h<input type="number" id="pain-rescue" min="0" max="100" step="1" inputmode="numeric" placeholder="예: 4"></label><label class="field">부작용<select id="pain-tox"><option value="">미확인</option><option value="none">없음</option><option value="mild">경미(변비/오심)</option><option value="moderate">일상 제한</option><option value="severe">심한 졸림/호흡저하</option></select></label></div>
 <a href="#painResults" class="pain-link">결과 보기 ↓</a></section>
 <section class="panel pain-out" id="painResults"><h2>오늘 진통제 계획</h2>

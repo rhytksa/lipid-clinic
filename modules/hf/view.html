@@ -2,7 +2,7 @@
 <p class="intro">성인 심부전 · 안정적 만성 HF 처방 평가용. 급성 악화는 별도 안내합니다. 환자 식별정보 입력 금지 · 데이터 저장/전송 없음.</p>
 <a class="quick-link" href="#hfResults">급여 및 처방 판정 바로 보기</a>
 <div class="layout"><div><form class="panel" id="hfForm" autocomplete="off" novalidate>
-<h2>환자 정보</h2>
+<div class="patient-heading"><h2>환자 정보</h2><button type="reset">초기화</button></div>
 <div class="formrow"><label class="field">현재 LVEF (%)<input id="hfEf" type="number" min="1" max="100" step="any" placeholder="예: 35"></label><label class="field">과거 최저 LVEF (%) (선택)<input id="hfPriorEf" type="number" min="1" max="100" step="any" placeholder="HFimpEF 평가"></label></div>
 <label class="field">HF 진단 상태<select id="hfDx"><option value="unknown">의심 / 객관적 진단 미확인</option><option value="confirmed">임상 및 객관적 검사로 확진</option></select></label>
 <label class="field">현재 상태<select id="hfStage"><option value="unknown">미확인</option><option value="stable">안정적 만성 HF</option><option value="acute">급성/비대상성 악화 (DHF)</option></select></label>
@@ -36,7 +36,7 @@
 <label class="field">SGLT2 inhibitor<select id="hfSg"><option value="none">없음</option><option value="dapa">Dapagliflozin</option><option value="empa">Empagliflozin</option><option value="other">기타 / 미확인</option></select></label><label class="field">SGLT2i 용량 (mg/day)<input id="hfSgDose" type="number" min="0.1" max="50" step="any"></label>
 <label class="field">현재 경구 loop 이뇨제<select id="hfLoop"><option value="none">없음</option><option value="furo">Furosemide</option><option value="other">다른 제제 / 용량 미확인</option></select></label><label class="field">Furosemide 총 1일량 (mg/day)<input id="hfLoopDose" type="number" min="1" max="600" step="any"></label>
 <label class="check"><input id="hfTitrate" type="checkbox">현재 용량 충분한 기간 유지·내약성 확인 (ARNI 2–4주, BB ≥2주, MRA 약 4주)</label>
-</div><div class="section actions"><button type="reset">전체 초기화</button><a class="quick-link" href="#hfResults">계산 결과 보기</a></div></form></div>
+</div><div class="section actions"><a class="quick-link" href="#hfResults">계산 결과 보기</a></div></form></div>
 <div><section class="panel" id="hfResults" aria-live="polite"><h2>급여 및 치료 결과</h2><div class="decision-grid"><div class="verdict" id="hfCov"></div><div class="verdict" id="hfClinical"></div><div class="verdict" id="hfAction"></div></div><div class="metrics"><div class="metric"><span>기존 KSHF/AHA EF 분류</span><strong id="hfClass" style="font-size:18px">—</strong></div><div class="metric"><span>ESC 2026 분류</span><strong id="hfEsc" style="font-size:18px">—</strong></div></div><p class="mini-note">EF만으로 HF를 진단할 수 없습니다. ESC 2026 분류와 국내 보험 기준은 서로 다릅니다.</p>
 <h3>GDMT 약제별 판단</h3><div id="hfPillars"></div>
 <div class="section"><h3>이뇨제 / 울혈 조절</h3><div id="hfDiuretic" class="dose neutral"></div></div>
