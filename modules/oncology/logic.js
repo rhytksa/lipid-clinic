@@ -125,7 +125,7 @@ function planModel(p){
    if(p.ps<=1){if(p.adj==='ffx'&&p.interval==='early')add('p-gn','최근 fluoropyrimidine/irinotecan/oxaliplatin 노출: gemcitabine 계열 우선 검토.');else if(p.adj==='gem'&&p.interval==='early')add('p-ffx','최근 gemcitabine 계열 노출: 다른 계열 검토.');else{add('p-ffx','전신상태 양호, bilirubin·동반질환 확인.');add('p-gn','다른 1차 후보.');add('p-nal','ESMO 1차 후보; 국내 허가·급여 확인 필요.');}}
    else{add('p-gem','ECOG 2에서 단독요법 검토.');notes.push('KPS ≥70 및 bilirubin ≤1.5×ULN이면 GN도 개별 검토.');}
   }else if(['p-ffx','p-nal'].includes(p.prior)){add('p-gn','기존 fluoropyrimidine/irinotecan 계열 후 gemcitabine 기반 검토.');add('p-gem','상태/독성에 따른 단독요법.');}
-  else if(['p-gn','p-gem','p-gp','p-ge'].includes(p.prior)&&p.ps<=1){if(p.nal==='no')add('p-nap','Gemcitabine 기반 치료 후 진행한 전이성 PDAC에서 ECOG 0–1; 이전 nal-IRI 노출 없음 확인.');else notes.push('이전 nal-IRI/NALIRIFOX 노출 여부 확인 전 NAPOLI를 자동 후보로 권하지 않습니다. 재사용 근거 및 급여 별도 검토.');}
+  else if(['p-gn','p-gem','p-gp','p-ge'].includes(p.prior)&&p.ps<=1){if(p.nal==='no')add('p-nap','Gemcitabine 기반 치료 후 진행한 전이성 PDAC에서 ECOG 0–1; 입력한 치료 이력상 nal-IRI 미사용.');else notes.push(p.nal==='yes'?'입력 이력에 nal-IRI/NALIRIFOX 사용이 있어 NAPOLI 재사용을 자동 후보에서 제외합니다.':'선행/보조 치료 이력이 불명확하여 nal-IRI 재사용 여부를 확정할 수 없습니다.');}
   if(p.bio==='brca')notes.push('BRCA/PALB2: platinum 감수성 및 BRCA 관련 유지치료 적응증·국내 급여를 별도 검토.');
   if(p.bio==='msi')notes.push('MSI-H/dMMR: 면역치료 적응증·국내 급여 및 이전 ICI 여부 별도 확인.');
   if(p.line>=2)notes.push('3차 이후 표준 고정 순서는 없음. 누적 독성·이전 모든 약제·분자검사·임상시험·지지치료 검토.');
@@ -137,13 +137,15 @@ function planModel(p){
  else if(p.cancer==='net'){if(p.bio==='nec'){if(p.line===0)add('net-ep','Poorly differentiated NEC: platinum-etoposide 검토.');else notes.push('NEC 후속 치료는 NET과 별도. 전문 MDT/임상시험 검토.');}else if(p.bio==='sstr'){if(p.line===0)add('net-lan','SSTR+ well-differentiated NET의 SSA 후보.');else{add('net-lu','SSTR+ 진행성 NET PRRT 임상 후보; 국내 차수/조건 별도.');add('net-eve','표적치료 후보.');add('net-sun','췌장 NET 표적치료 후보.');}}else notes.push('NET/NEC 구분, Ki-67, 분화도, SSTR, 종양부하 검사부터 확인.');}
  return {out,notes};
 }
+function historyPrefix(values){const first=values.indexOf('');return values.slice(0,first<0?values.length:first);}
+function nalFromHistory(history,adj){return history.some(x=>['p-nap','p-nal'].includes(x))?'yes':adj==='other'||!adj?'':'no';}
 function historyInputs(){
  const host=E('oncPlanPrior').closest('label'), line=E('oncPlanLine');let box=E('oncFullHistory');
  if(!box){box=make('div');box.id='oncFullHistory';host.after(box);}
  const key=value('oncCancer');
- if(box.dataset.key!==key){box.dataset.key=key;box.replaceChildren();for(let i=1;i<=5;i++){const l=make('label','Palliative '+i+'차','field'),sel=make('select');sel.append(new Option('미시행',''));for(const r of dataset.rows.filter(x=>x.cancer===key&&x.mode==='pal'))sel.append(new Option(r.name,r.id));sel.addEventListener('change',planner);l.append(sel);box.append(l);}}
+ if(box.dataset.key!==key){if(box.dataset.key)E('oncPlanResponse').value='';box.dataset.key=key;box.replaceChildren();for(let i=1;i<=5;i++){const l=make('label','Palliative '+i+'차','field'),sel=make('select');sel.append(new Option('미시행',''));for(const r of dataset.rows.filter(x=>x.cancer===key&&x.mode==='pal'))sel.append(new Option(r.name,r.id));sel.id='oncHistory'+i;sel.setAttribute('aria-label','Palliative '+i+'차');sel.addEventListener('change',()=>{E('oncPlanResponse').value='';planner();});l.append(sel);box.append(l);}}
  host.hidden=true;line.closest('label').hidden=true;box.style.gridColumn='1 / -1';box.style.display='grid';box.style.gap='8px';for(const label of box.children){label.style.display='grid';label.style.gridTemplateColumns='minmax(100px,1fr) minmax(0,2fr)';label.style.alignItems='center';}
- const h=Array.from(box.querySelectorAll('select')).map(x=>x.value);const n=h.reduce((n,x,i)=>x?i+1:n,0);line.value=String(n);return h.slice(0,n);
+ const labels=Array.from(box.children),h=historyPrefix(labels.map(label=>label.querySelector('select').value));labels.forEach((label,i)=>{label.hidden=i>h.length;if(label.hidden)label.querySelector('select').value='';});line.value=String(h.length);return h;
 }
 function planner(){
  if(!dataset)return;refillPrior();
@@ -151,11 +153,10 @@ function planner(){
  if(!local){const label=make('label','ECOG PS (치료 전략)','field');local=E('oncPs').cloneNode(true);local.id='oncPlannerPs';local.removeAttribute('name');label.append(local);E('oncPlanAdj').closest('label').before(label);local.addEventListener('change',()=>{E('oncPs').value=local.value;E('oncPs').dispatchEvent(new Event('change',{bubbles:true}));planner();});}
  local.value=E('oncPs').value;
  const ps=value('oncPs')===''?null:Number(value('oncPs'));
- const p={cancer:value('oncCancer'),ps,red:E('oncRed').checked,adj:value('oncPlanAdj'),interval:value('oncPlanInterval'),line:Number(value('oncPlanLine')),prior:value('oncPlanPrior'),response:value('oncPlanResponse'),resect:value('oncPlanResect'),bio:value('oncPlanBio'),nal:value('oncPlanNal')};
- const history=historyInputs();p.line=history.length;p.prior=history.at(-1)||'';if(history.some(x=>['p-nap','p-nal'].includes(x)))p.nal='yes';
+ const p={cancer:value('oncCancer'),ps,red:E('oncRed').checked,adj:value('oncPlanAdj'),interval:value('oncPlanInterval'),line:Number(value('oncPlanLine')),prior:value('oncPlanPrior'),response:value('oncPlanResponse'),resect:value('oncPlanResect'),bio:value('oncPlanBio')};
+ const history=historyInputs();p.line=history.length;p.prior=history.at(-1)||'';p.response=value('oncPlanResponse');p.nal=nalFromHistory(history,p.adj);
  const {out,notes}=planModel(p),box=E('oncPlanResult');box.replaceChildren();
- if(history.some(x=>!x)){out.length=0;notes.push('모든 이전 차수의 요법을 입력하십시오.');}
- else if(p.line>0&&['pd','tox'].includes(p.response)&&!p.red&&p.ps!==null&&p.ps<=2&&p.resect!=='resect'){
+ if(p.line>0&&['pd','tox'].includes(p.response)&&!p.red&&p.ps!==null&&p.ps<=2&&p.resect!=='resect'){
  const used=new Set(history);const families=[['p-ffx','p-nal'],['p-gn','p-gem','p-ge','p-gp'],['b-dur','b-pem','btc-gp']];
  for(let i=out.length-1;i>=0;i--)if(used.has(out[i].id)||families.some(f=>f.includes(out[i].id)&&history.some(x=>f.includes(x))))out.splice(i,1);
  notes.push('전체 이력 기반 미사용 요법 참고 목록: 아래 목록은 표준 권고 순서가 아니며 교차내성·독성·급여를 별도 평가합니다.');
@@ -199,14 +200,14 @@ function gcsf(){
 function setupExtras(){
  const table=E('oncRefundTable'),s=E('oncRefundProduct');table.replaceChildren();s.replaceChildren();
  dataset.refund.products.forEach((r,i)=>{const tr=make('tr');r.forEach((v,j)=>tr.append(make('td',j===3?v.toLocaleString('ko-KR')+'원':String(v))));table.append(tr);const o=make('option',r[0]);o.value=String(i);s.append(o);});
- for(const id of ['oncPlanAdj','oncPlanInterval','oncPlanLine','oncPlanPrior','oncPlanResponse','oncPlanResect','oncPlanBio','oncPlanNal'])E(id).addEventListener('change',planner);
+ for(const id of ['oncPlanAdj','oncPlanInterval','oncPlanLine','oncPlanPrior','oncPlanResponse','oncPlanResect','oncPlanBio'])E(id).addEventListener('change',planner);
  for(const id of ['oncGage','oncGrisk','oncGfactor','oncGprev','oncGanc','oncGfever','oncGintensity','oncRefundProduct','oncRefundEra','oncRefundUsed']){E(id).addEventListener('input',gcsf);E(id).addEventListener('change',gcsf);}
  for(const id of ['oncNalBili','oncUgt','oncVariant','oncPembroCycles']){E(id).addEventListener('change',autoDose);E(id).addEventListener('input',autoDose);}
  E('oncDoseCopy').addEventListener('click',async()=>{if(!doseText)return;try{await navigator.clipboard.writeText(doseText);E('oncDoseCopyStatus').textContent='복사 완료';}catch(e){E('oncDoseCopyStatus').textContent='복사 실패: 브라우저 권한 확인';}});
 }
 function resetExtras(){
- for(const id of ['oncHeight','oncWeight','oncNalBili','oncUgt','oncPlanAdj','oncPlanInterval','oncPlanPrior','oncPlanResponse','oncPlanResect','oncPlanBio','oncPlanNal','oncGage','oncGrisk','oncGfactor','oncGprev','oncGanc','oncGfever','oncGintensity','oncRefundUsed'])E(id).value='';
- E('oncPlanLine').value='0';E('oncRefundProduct').value='0';E('oncRefundEra').value='old';dose();
+ for(const id of ['oncHeight','oncWeight','oncNalBili','oncUgt','oncPlanAdj','oncPlanInterval','oncPlanPrior','oncPlanResponse','oncPlanResect','oncPlanBio','oncGage','oncGrisk','oncGfactor','oncGprev','oncGanc','oncGfever','oncGintensity','oncRefundUsed'])E(id).value='';
+ E('oncFullHistory')?.querySelectorAll('select').forEach(s=>s.value='');E('oncPlanLine').value='0';E('oncRefundProduct').value='0';E('oncRefundEra').value='old';dose();
 }
 
 fetch('modules/oncology/rules.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('data');return r.json();}).then(d=>{if(!Array.isArray(d.rows)||!d.sources)throw Error('invalid');dataset=d;setupExtras();for(const s of Object.values(d.sources)){const li=make('li');li.append(link(s));E('oncSources').append(li);}rebuild();}).catch(()=>{verdict('oncCoverage','건강보험 급여','데이터 로딩 실패','페이지를 새로고침하십시오. 급여 판정을 제공하지 않습니다.','warn');});

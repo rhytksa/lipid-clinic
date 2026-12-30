@@ -24,7 +24,7 @@
       "id": "oncology",
       "label": "Oncology · 췌담도암",
       "description": "췌담도암 항암",
-      "version": "5"
+      "version": "6"
     },
     {
       "id": "htn",
@@ -102,7 +102,7 @@
       "id": "pain",
       "label": "Pain · 진통제",
       "description": "통증 / 진통제",
-      "version": "5"
+      "version": "6"
     },
     {
       "id": "steroid",
