@@ -40,7 +40,7 @@ function lipid(t){
  if(/스타틴.*(권고|고려)/.test(title('clinical'))&&v('prior')==='none'&&v('hepatic')!=='contra'&&v('frailty')!=='pregnancy'){
   require('renal','신규 스타틴의 신기능 및 용량 제한 평가에 필요합니다.','safety');
   require('hepatic','활동성 간질환 및 간기능 금기 평가에 필요합니다.','safety');
-  require('interactions','약물 상호작용·금기 검토 완료 여부를 명시하십시오.','safety');
+  require('interactions','위 목록 중 복용 중인 약제가 있는지 선택하십시오.','safety');
  }
 }
 function dm(t){
@@ -120,7 +120,7 @@ function oncology(t){
  if([0,1,2,3,4].some(i=>num('oncMg'+i)!==null)){require('oncHeight','BSA 기반 용량 계산을 위한 키가 필요합니다.','dose');require('oncWeight','BSA 기반 용량 계산을 위한 체중이 필요합니다.','dose');}
 }
 function register(id,config){configs.set(id,config);}
-register('lipidPage',{form:'form',result:'results',verdicts:{coverage:'coverage',clinical:'clinical',safety:'action'},confirm:['interactions'],risk:[],build:lipid});
+register('lipidPage',{form:'form',result:'results',verdicts:{coverage:'coverage',clinical:'clinical',safety:'action'},confirm:[],risk:[],build:lipid});
 register('dmPage',{form:'dmForm',result:'dmResults',verdicts:{coverage:'dmCoverage',clinical:'dmClinical',safety:'dmAction'},confirm:['dmDuration','dmReviewed'],risk:['dmEmergency','dmCatabolic','dmA1cUnreliable','dmMetNo','dmDialysis','dmHypo','dmPancreas','dmAcute'],build:dm});
 register('hfPage',{form:'hfForm',result:'hfResults',verdicts:{coverage:'hfCov',clinical:'hfClinical',safety:'hfAction'},confirm:['hfReviewed','hfStandard','hfStableStd','hfSigns','hfEcho','hfAdmit','hfWash','hfTitrate'],risk:['hfRed','hfDial','hfAki','hfHypo','hfBlock','hfAsthma','hfAngio','hfDka','hfLiver'],build:hf});
 register('oncologyPage',{form:'oncForm',verdicts:{coverage:'oncCoverage',clinical:'oncClinical',safety:'oncAction'},confirm:['oncSafety'],risk:['oncRed'],build:oncology});
@@ -172,7 +172,7 @@ function decorate(page,config){
  const actionBox=config.verdicts.safety&&page.querySelector('#'+config.verdicts.safety);if(actionBox&&actionBox.parentElement===grid&&grid.firstElementChild!==actionBox)grid.prepend(actionBox);
  let summary=grid.nextElementSibling;
  if(!summary?.classList.contains('clinic-ux-summary')){summary=grid.previousElementSibling?.classList.contains('clinic-ux-summary')?grid.previousElementSibling:el('div',owned+' clinic-ux-summary');grid.after(summary);}
- const pending=t.groups.filter(g=>!g.done),done=t.groups.length-pending.length;
+ const pending=t.groups.filter(g=>!g.done),done=t.groups.length-pending.length;summary.hidden=!pending.length&&!invalid.length&&!t.negative.length;
  const key=JSON.stringify([done,t.groups.length,pending.map(g=>[g.scope,g.why,g.fields.map(x=>[x.id,name(x)])]),invalid.map(g=>[g.x.id,g.why]),t.negative.map(g=>g.x.id)]);
  if(summary.dataset.key!==key){
   summary.dataset.key=key;summary.replaceChildren(el('h3','',pending.length||invalid.length?'추가 입력 필요':'입력 확인 완료'),el('p','clinic-ux-status',pending.length||invalid.length?'누락 '+pending.length+' · 입력 오류 '+invalid.length:'현재 경로의 필수 입력 확인 완료'));if(pending.length||invalid.length)summary.append(el('p','clinic-ux-caption','아래 항목을 누르면 입력 위치로 이동합니다. 입력 미완료는 급여 미충족과 다릅니다.'));
@@ -226,7 +226,7 @@ function syncOptions(page){
    });
    group.addEventListener('keydown',event=>{
     const item=event.target.closest?.('[data-option-index]');if(!item)return;
-    const options=[...group.querySelectorAll('[data-option-index]:not([aria-disabled="true"])')];
+    const options=[...group.querySelectorAll('[data-option-index]:not([aria-disabled="true"]):not([hidden])')];if(!options.length)return;
     let next=null,i=options.indexOf(item);
     if(['ArrowRight','ArrowDown'].includes(event.key))next=options[(i+1)%options.length];
     else if(['ArrowLeft','ArrowUp'].includes(event.key))next=options[(i+options.length-1)%options.length];
@@ -245,12 +245,13 @@ function syncOptions(page){
   const use=arr.length>1;select.classList.toggle('clinic-native-option',use);
   group.hidden=!use||select.hidden;group.classList.toggle('clinic-options-many',arr.length>9);
   group.setAttribute('aria-disabled',String(select.disabled));
-  const available=arr.findIndex(o=>!o.disabled&&!o.parentElement?.disabled);
-  const selected=select.selectedIndex, selectedUsable=selected>=0&&!arr[selected].disabled&&!arr[selected].parentElement?.disabled;
+  const placeholder=o=>['','unknown'].includes(o.value)&&/^(미확인|선택|약제 선택|미선택)$/.test(o.textContent.trim());
+  const available=arr.findIndex(o=>!o.disabled&&!o.parentElement?.disabled&&!placeholder(o));
+  const selected=select.selectedIndex, selectedUsable=selected>=0&&!arr[selected].disabled&&!arr[selected].parentElement?.disabled&&!placeholder(arr[selected]);
   for(const [i,item] of [...group.children].entries()){
-   const disabled=select.disabled||arr[i].disabled||!!arr[i].parentElement?.disabled;
+   const disabled=select.disabled||arr[i].disabled||!!arr[i].parentElement?.disabled;item.hidden=placeholder(arr[i])&&available>=0;
    item.classList.toggle('clinic-option-unknown',['','unknown'].includes(arr[i].value)&&/미확인|선택|미검사|불명/.test(arr[i].textContent));item.setAttribute('aria-checked',String(i===selected));
-   item.setAttribute('aria-disabled',String(disabled));item.tabIndex=!disabled&&i===(selectedUsable?selected:available)?0:-1;
+   item.setAttribute('aria-disabled',String(disabled));item.tabIndex=!item.hidden&&!disabled&&i===(selectedUsable?selected:available)?0:-1;
   }
   if(select.getAttribute('aria-invalid')==='true')group.setAttribute('aria-invalid','true');else group.removeAttribute('aria-invalid');
  }
@@ -258,45 +259,8 @@ function syncOptions(page){
 function optionFocus(select){const g=optionGroups.get(select);return g&&!g.hidden?g.querySelector('[tabindex="0"]')||g.querySelector('[aria-checked="true"]')||select:select;}
 
 
-/* Explicit batch entry for observed negatives; never infer or prefill clinical findings. */
-const negativeDefaults={"lipidPage":{"hepatic":"safe"},"dmPage":{"dmRecentLow":"none","dmLiver":"normal"},"hfPage":{"hfVolume":"dry","hfDiabetes":"no"},"oncologyPage":{"oncGfactor":"no","oncGprev":"no","oncGfever":"no"},"htnPage":{"htn-acute":"no","htn-special":"no","htn-risk":"low","htn-med":"none","htn-lowdose":"no"},"hbvPage":{"hbv-liver":"none","hbv-flare":"no","hbv-preg":"no"},"hcvPage":{"hcv-liver":"none","hcv-prior":"none","hcv-preg":"no","hcv-interact":"none","hcv-special":"no"},"ckdPage":{"ckd-acute":"no","ckd-dial":"no","ckd-dm":"no","ckd-hf":"no","ckd-risk":"no","ckd-ras":"none","ckd-sglt":"none","ckd-fine":"none"},"afPage":{"af-hf":"no","af-htn":"no","af-dm":"no","af-stroke":"no","af-vasc":"no","af-valve":"no","af-acute":"no","af-special":"no","af-med":"none","af-pgp":"no"},"copdPage":{"copd-acute":"no","copd-med":"none","copd-pneumonia":"no"},"vtePage":{"vte-urgent":"no","vte-special":"no"},"goutPage":{"gout-sepsis":"no","gout-tophus":"no","gout-stone":"no","gout-cv":"no","gout-ult":"none","gout-risk":"no","gout-colch":"no"},"thyroidPage":{"thyroid-risk":"no","thyroid-special":"no","thyroid-urgent":"no","thyroid-med":"none"},"anemiaPage":{"anemia-urgent":"no","anemia-infection":"no","anemia-dial":"no"},"electrolytePage":{"electrolyte-sym":"no"},"pancreatitisPage":{"pancreatitis-organ":"none","pancreatitis-comp":"no","pancreatitis-shock":"no","pancreatitis-sirs":"no","pancreatitis-overload":"no","pancreatitis-cholangitis":"no","pancreatitis-obstruction":"no","pancreatitis-infection":"no"},"painPage":{"pain-tox":"none","pain-red":"no","pain-nsaid":"none"},"steroidPage":{"steroid-acute":"no","steroid-stress":"no","steroid-withdraw":"no","steroid-otherimm":"no"}};
-const quickPanels=new WeakMap();
-function negativeFields(page){
- const entries=Object.entries(negativeDefaults[page.id]||{});
- return entries.flatMap(([id,value])=>{
-  const x=page.querySelector('#'+id);
-  if(!x||x.tagName!=='SELECT'||x.disabled||!visible(x)||x.closest('details:not([open])')||!['','unknown'].includes(x.value))return [];
-  const i=[...x.options].findIndex(o=>o.value===value&&!o.disabled&&!o.parentElement?.disabled);
-  return i<0?[]:[{x,i,value,label:name(x)+' → '+x.options[i].textContent.trim()}];
- });
-}
-function quickNegatives(page){
- let panel=quickPanels.get(page),items=negativeFields(page);
- if(!items.length){if(panel)panel.hidden=true;return;}
- const form=page.querySelector('form'),heading=form?.querySelector('h2');if(!form)return;
- if(!panel){
-  panel=el('div',owned+' clinic-quick-negatives');
-  const top=el('strong','','해당 없음 빠른 입력'),list=el('div','clinic-quick-list'),b=el('button','clinic-quick-button','아래 항목 모두 해당 없음 · 적용');
-  b.type='button';
-  b.addEventListener('click',()=>{
-   const current=negativeFields(page);
-   if(panel.dataset.key!==JSON.stringify(current.map(a=>[a.x.id,a.value,a.label]))){quickNegatives(page);return;}
-   for(const a of current){if(negativeFields(page).some(z=>z.x===a.x&&z.value===a.value))choose(a.x,a.i);}
-   schedule();
-  });
-  panel.append(top,list,b);
-  if(heading)heading.after(panel);else form.prepend(panel);
-  quickPanels.set(page,panel);
- }
- panel.hidden=false;
- const key=JSON.stringify(items.map(a=>[a.x.id,a.value,a.label]));
- if(panel.dataset.key===key)return;panel.dataset.key=key;
- panel.querySelector('.clinic-quick-list').textContent=items.map(a=>a.label).join(' · ');
- panel.querySelector('button').textContent='위 '+items.length+'개 항목 모두 확인됨 · 적용';
-}
-
 let scheduled=false;
-function schedule(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;for(const page of host.children){const config=configs.get(page.id);if(!page.hidden){if(config)decorate(page,config);syncOptions(page);quickNegatives(page);}}});}
+function schedule(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;for(const page of host.children){const config=configs.get(page.id);if(!page.hidden){if(config)decorate(page,config);syncOptions(page);}}});}
 host.addEventListener('input',event=>{const s=event.target;if(s.matches?.('[data-clinic-confirm]')){const x=document.getElementById(s.dataset.clinicConfirm);if(x)x.checked=s.value==='yes';}schedule();},true);
 host.addEventListener('change',event=>{const s=event.target;if(s.matches?.('[data-clinic-confirm]')){const x=document.getElementById(s.dataset.clinicConfirm);if(x)x.checked=s.value==='yes';}if(['oncCancer','oncMode','oncRegimen'].includes(s.id)){const x=host.querySelector('[data-clinic-confirm="oncSafety"]');if(x)x.value='';}schedule();},true);
 host.addEventListener('reset',()=>queueMicrotask(schedule),true);

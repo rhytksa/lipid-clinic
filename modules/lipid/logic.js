@@ -43,7 +43,7 @@ function assess(p){
  if(p.hepatic==='caution')review.push('간경변 또는 간기능 이상 별도 평가');
  if(p.hepatic==='contra')block.push('활동성 간질환 또는 간기능 금기 소견 평가');
  if(p.frailty==='pregnancy')block.push('임신·수유 또는 임신 계획 관련 금기 평가');
- if(!p.interactions)caution.push('약물 상호작용 및 금기 검토');
+ if(p.interactions==='yes')review.push('상호작용 가능 약제 복용 중: 병용 성분별 스타틴 선택·감량 또는 일시 중단 여부 결정');else if(p.interactions!=='no')caution.push('위 병용약 목록 확인');
  if(p.prior==='current')review.push('기존 스타틴 종류·용량·치료 전 LDL 및 급여 이력 확인');
  if(p.prior==='intolerance')review.push('스타틴 불내약·근병증 병력 평가');
  if(severeLDL)clinical+=' TSH, 담즙정체 등 이차 원인 및 FH 평가를 병행하십시오.';
@@ -69,7 +69,7 @@ function assess(p){
  if(needs&&coverage)actionText+=' 초회 급여 LDL 수치 기준은 충족합니다.';
  return {valid,count,threshold,coverage,coverageReason,goal,reduction,goalNote,clinicalStatus,clinicalTitle,clinical,dose,rationale,doseState,combo,asc,actionTitle,actionText,actionClass,needs,high};
 }
-function read(){return {ldl:$('ldl').valueAsNumber,hdl:$('hdl').valueAsNumber,risk:[...form.querySelectorAll('[name=risk]')].filter(x=>x.checked).length,disease:$('disease').value,extra:$('extra').value,dmLong:$('dmLong').checked,dmOrgan:$('dmOrgan').checked,dmRisk:$('dmRisk').checked,target:$('target').value,renal:$('renal').value,hepatic:$('hepatic').value,frailty:$('frailty').value,prior:$('prior').value,interactions:$('interactions').checked,lifestyle:$('lifestyle').checked}}
+function read(){return {ldl:$('ldl').valueAsNumber,hdl:$('hdl').valueAsNumber,risk:[...form.querySelectorAll('[name=risk]')].filter(x=>x.checked).length,disease:$('disease').value,extra:$('extra').value,dmLong:$('dmLong').checked,dmOrgan:$('dmOrgan').checked,dmRisk:$('dmRisk').checked,target:$('target').value,renal:$('renal').value,hepatic:$('hepatic').value,frailty:$('frailty').value,prior:$('prior').value,interactions:$('interactions').value,lifestyle:$('lifestyle').checked}}
 function verdict(id,label,title,detail,kind,link){
  const el=$(id);el.className='verdict'+(kind?' '+kind:'');el.replaceChildren();
  const l=document.createElement('span');l.className='label';l.textContent=label;el.append(l);

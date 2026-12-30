@@ -23,8 +23,7 @@
 <label class="field">간기능<select id="hepatic"><option value="unknown">미확인</option><option value="safe">활동성 간질환 없음 / 금기 소견 없음</option><option value="caution">간경변 또는 간기능 이상 (별도 평가 필요)</option><option value="contra">활동성 간질환 / 원인 불명 지속 상승 / AST·ALT 3배 초과</option></select></label>
 <label class="field">환자 상태<select id="frailty"><option value="standard">일반 성인</option><option value="frail">고령·쇠약 / 근병증 위험</option><option value="pregnancy">임신·수유 또는 임신 계획</option></select></label>
 <label class="field">기존 스타틴 복용<select id="prior"><option value="none">미복용 (신규 시작)</option><option value="current">복용 중</option><option value="intolerance">근병증 또는 스타틴 불내약 병력</option></select></label>
-<label class="check"><input id="interactions" type="checkbox">금기 및 약물 상호작용 검토 완료 (문제 없음 또는 조정 완료)</label>
-<small>예: cyclosporine, 강력한 CYP3A4 억제제, gemfibrozil 등.</small>
+<label class="field">현재 아래 약물 중 하나라도 복용 중인가요?<small><strong>병용 금기·회피 또는 용량 제한이 있는 약제</strong><br>Cyclosporine, gemfibrozil, clarithromycin, erythromycin, itraconazole, ketoconazole, posaconazole, voriconazole, ritonavir/cobicistat 포함 HIV 치료제, glecaprevir/pibrentasvir(마비렛), sofosbuvir/velpatasvir(엡클루사), sofosbuvir/velpatasvir/voxilaprevir(보세비), 전신 fusidic acid.<br><strong>근병증 위험 또는 별도 조정</strong><br>Colchicine, fenofibrate 등 fibrate, 고용량 niacin, amiodarone, verapamil/diltiazem, warfarin. 이 목록은 주요 예시이며 모든 병용 금기를 뜻하지 않습니다. 실제 약제별 차이가 있습니다.</small><select id="interactions"><option value="">미확인</option><option value="no">아니오 · 해당 약제 없음</option><option value="yes">예 · 해당 약제 있음</option></select></label>
 </div>
 <div class="section actions"><button type="reset">전체 초기화</button><a class="quick-link" href="#results">계산 결과 보기</a></div>
 </form></div>

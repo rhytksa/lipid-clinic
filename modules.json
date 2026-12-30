@@ -6,7 +6,7 @@
       "id": "lipid",
       "label": "Lipid · 이상지질혈증",
       "description": "이상지질혈증",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "dm",
@@ -96,7 +96,7 @@
       "id": "pancreatitis",
       "label": "Pancreatitis · 췌장염",
       "description": "급성 췌장염",
-      "version": "2"
+      "version": "3"
     },
     {
       "id": "pain",
