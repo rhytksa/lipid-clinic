@@ -133,7 +133,9 @@ function invalidReason(x){
  return '입력값 형식을 확인하십시오.';
 }
 function go(x){
- const l=field(x),target=x.hidden?l.querySelector('select[data-clinic-confirm]'):x;if(!visible(target))return;
+ const l=field(x),native=x.hidden?l.querySelector('select[data-clinic-confirm]'):x;if(!visible(native))return;
+ for(let parent=l.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+ const target=optionFocus(native);
  l.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
  target.focus({preventScroll:true});l.classList.add('clinic-ux-flash');clearTimeout(timers.get(l));timers.set(l,setTimeout(()=>l.classList.remove('clinic-ux-flash'),2400));
 }
@@ -192,12 +194,76 @@ function decorate(page,config){
   old?.remove();const b=button(first,'입력 확인 '+(groups.length?groups.length+'항목':'오류')+' · 이동');b.classList.add(owned,'clinic-ux-verdict-link');b.dataset.target=first.id;b.dataset.count=String(groups.length);box.append(b);
  }
 }
+
+// Presentation adapter: native selects remain the sole source of truth for every calculator.
+const optionGroups=new WeakMap(), groupOwners=new WeakMap();
+function choose(select,index){
+ const option=select.options[index];
+ if(!option||select.disabled||option.disabled||option.parentElement?.disabled)return;
+ if(select.selectedIndex===index)return;
+ select.selectedIndex=index;
+ select.dispatchEvent(new Event('input',{bubbles:true}));
+ select.dispatchEvent(new Event('change',{bubbles:true}));
+ schedule();
+}
+function syncOptions(page){
+ for(const group of page.querySelectorAll('.clinic-options')){
+  const select=groupOwners.get(group);
+  if(!select||!select.isConnected||select.nextElementSibling!==group)group.remove();
+ }
+ for(const select of page.querySelectorAll('select')){
+  if(select.multiple||select.size>1)continue;
+  let group=optionGroups.get(select);
+  if(!group||group.parentElement!==select.parentElement||select.nextElementSibling!==group){
+   group=el('span',owned+' clinic-options');group.setAttribute('role','radiogroup');
+   group.setAttribute('aria-label',select.getAttribute('aria-label')||name(select)||'선택');
+   optionGroups.set(select,group);groupOwners.set(group,select);
+   select.after(group);
+   group.addEventListener('click',event=>{
+    const item=event.target.closest?.('[data-option-index]');if(!item||!group.contains(item))return;
+    event.preventDefault();event.stopPropagation();choose(select,Number(item.dataset.optionIndex));
+    if(item.isConnected)item.focus({preventScroll:true});
+   });
+   group.addEventListener('keydown',event=>{
+    const item=event.target.closest?.('[data-option-index]');if(!item)return;
+    const options=[...group.querySelectorAll('[data-option-index]:not([aria-disabled="true"])')];
+    let next=null,i=options.indexOf(item);
+    if(['ArrowRight','ArrowDown'].includes(event.key))next=options[(i+1)%options.length];
+    else if(['ArrowLeft','ArrowUp'].includes(event.key))next=options[(i+options.length-1)%options.length];
+    else if(event.key==='Home')next=options[0];else if(event.key==='End')next=options.at(-1);
+    else if(event.key===' '||event.key==='Enter')next=item;else return;
+    event.preventDefault();event.stopPropagation();if(next){choose(select,Number(next.dataset.optionIndex));next.focus({preventScroll:true});}
+   });
+  }
+  const arr=[...select.options], signature=JSON.stringify(arr.map(o=>[o.textContent,o.value,o.disabled||!!o.parentElement?.disabled]));
+  if(group.dataset.signature!==signature){
+   group.dataset.signature=signature;group.replaceChildren();
+   for(const [i,option] of arr.entries()){
+    const item=el('span','clinic-option',option.textContent.trim());item.setAttribute('role','radio');item.dataset.optionIndex=String(i);group.append(item);
+   }
+  }
+  const use=arr.length>1;select.classList.toggle('clinic-native-option',use);
+  group.hidden=!use||select.hidden;group.classList.toggle('clinic-options-many',arr.length>9);
+  group.setAttribute('aria-disabled',String(select.disabled));
+  const available=arr.findIndex(o=>!o.disabled&&!o.parentElement?.disabled);
+  const selected=select.selectedIndex, selectedUsable=selected>=0&&!arr[selected].disabled&&!arr[selected].parentElement?.disabled;
+  for(const [i,item] of [...group.children].entries()){
+   const disabled=select.disabled||arr[i].disabled||!!arr[i].parentElement?.disabled;
+   item.setAttribute('aria-checked',String(i===selected));
+   item.setAttribute('aria-disabled',String(disabled));item.tabIndex=!disabled&&i===(selectedUsable?selected:available)?0:-1;
+  }
+  if(select.getAttribute('aria-invalid')==='true')group.setAttribute('aria-invalid','true');else group.removeAttribute('aria-invalid');
+ }
+}
+function optionFocus(select){const g=optionGroups.get(select);return g&&!g.hidden?g.querySelector('[tabindex="0"]')||g.querySelector('[aria-checked="true"]')||select:select;}
+
 let scheduled=false;
-function schedule(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;for(const page of host.children){const config=configs.get(page.id);if(config&&!page.hidden)decorate(page,config);}});}
+function schedule(){if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;for(const page of host.children){const config=configs.get(page.id);if(!page.hidden){if(config)decorate(page,config);syncOptions(page);}}});}
 host.addEventListener('input',event=>{const s=event.target;if(s.matches?.('[data-clinic-confirm]')){const x=document.getElementById(s.dataset.clinicConfirm);if(x)x.checked=s.value==='yes';}schedule();},true);
 host.addEventListener('change',event=>{const s=event.target;if(s.matches?.('[data-clinic-confirm]')){const x=document.getElementById(s.dataset.clinicConfirm);if(x)x.checked=s.value==='yes';}if(['oncCancer','oncMode','oncRegimen'].includes(s.id)){const x=host.querySelector('[data-clinic-confirm="oncSafety"]');if(x)x.value='';}schedule();},true);
 host.addEventListener('reset',()=>queueMicrotask(schedule),true);
-new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.'+owned)&&!(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].length&&[...r.addedNodes,...r.removedNodes].every(n=>n.nodeType===1&&n.classList.contains(owned)))))schedule();}).observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+host.addEventListener('click',schedule,true);
+new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.'+owned)&&!(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].length&&[...r.addedNodes,...r.removedNodes].every(n=>n.nodeType===1&&n.classList.contains(owned)))))schedule();}).observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','disabled','selected','value','label']});
 Object.defineProperty(window,'ClinicInputUX',{value:Object.freeze({register}),writable:false});
 schedule();
 })();

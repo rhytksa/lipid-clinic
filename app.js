@@ -60,7 +60,7 @@ async function start(){
   const response=await fetch('modules.json',{cache:'no-store'});if(!response.ok)throw Error('Manifest unavailable');
   manifest=validate(await response.json());
   nav.replaceChildren();buttons.clear();
-  for(const m of manifest.modules){const b=document.createElement('button');b.type='button';b.id='tab'+m.id.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join('');b.textContent=m.label;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>select(m.id));nav.append(b);buttons.set(m.id,b);}
+  for(const m of manifest.modules){const b=document.createElement('button');b.type='button';b.id='tab'+m.id.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join('');const [short,...rest]=m.label.split(' · ');const code=document.createElement('span');code.className='tab-code';code.textContent=short;const desc=document.createElement('span');desc.className='tab-desc';desc.textContent=rest.join(' · ')||m.description;b.append(code,desc);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>select(m.id));nav.append(b);buttons.set(m.id,b);}
   document.querySelector('header p').textContent=manifest.modules.map(m=>m.description).join(' · ')+' 급여 및 치료 의사결정 지원';
   document.title='Internal Medicine Clinic | '+manifest.modules.map(m=>m.label.split(' · ')[0]).join(' · ');
   await select(manifest.default);

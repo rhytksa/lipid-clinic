@@ -31,3 +31,17 @@
 #moduleHost .check.clinic-confirm-label>.clinic-ux-info{margin-left:0}
 #moduleHost .clinic-ux-invalid,#moduleHost .clinic-ux-conditional-missing,#moduleHost .clinic-ux-required-missing{scroll-margin-top:20px}
 @media(max-width:640px){#moduleHost .clinic-ux-summary{padding:10px}#moduleHost button.clinic-ux-jump{min-height:40px}#moduleHost .clinic-ux-info{font-size:.75rem}}
+
+/* Direct single-choice controls; original select is kept for the medical engine. */
+#moduleHost select.clinic-native-option{display:none!important}
+#moduleHost .clinic-options{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;width:100%;min-width:0;margin:1px 0 2px}
+#moduleHost .clinic-option{display:inline-flex;align-items:center;justify-content:center;min-height:40px;max-width:100%;padding:8px 11px;border:1px solid #b7c8d3;border-radius:8px;background:#fff;color:#254657;font-size:14px;line-height:1.35;font-weight:550;cursor:pointer;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:keep-all;flex:0 1 auto}
+#moduleHost .clinic-option:hover:not([aria-disabled=true]){border-color:#11776e;background:#eff8f7}
+#moduleHost .clinic-option[aria-checked=true]{background:#11776e;border-color:#11776e;color:#fff;font-weight:750}
+#moduleHost .clinic-option[aria-checked=true]:hover{background:#0d625b;color:#fff}
+#moduleHost .clinic-option[aria-disabled=true]{opacity:.48;cursor:not-allowed}
+#moduleHost .clinic-option:focus-visible{outline:3px solid #5caea9;outline-offset:2px}
+#moduleHost .clinic-options-many{max-height:290px;overflow:auto;padding:3px;scrollbar-gutter:stable}
+#moduleHost .clinic-ux-required-missing>.clinic-options,#moduleHost .clinic-ux-invalid>.clinic-options{outline:2px solid #c62828;outline-offset:2px;border-radius:8px}
+#moduleHost .clinic-ux-conditional-missing>.clinic-options{outline:2px solid #c26912;outline-offset:2px;border-radius:8px}
+@media(max-width:760px){#moduleHost .clinic-option{min-height:44px;padding:10px 12px;font-size:14px}#moduleHost .clinic-options-many{max-height:320px}}
